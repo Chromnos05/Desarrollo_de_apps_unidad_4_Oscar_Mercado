@@ -1,5 +1,5 @@
 // Cliente HTTP sobre fetch: URL, cabeceras, tiempo límite y errores de la API. Capa: adaptadores.
-import { ApiError } from '../../domain/exceptions/errors';
+import { ApiError, UnauthorizedError } from '../../domain/exceptions/errors';
 import type { SessionStore } from '../../domain/ports/out/SessionStore';
 import type { ErrorResponse } from '../dto/responses/api-responses';
 
@@ -47,7 +47,7 @@ export class HttpClient {
    * Los fallos salen como ApiError; status 0 indica red o tiempo agotado.
    */
   async request<T>(path: string, opciones: OpcionesPeticion = {}): Promise<T> {
-    const { method = 'GET', body, auth = true, query } = opciones;
+    const { method = 'GET', body, auth = true, query, credencialEn401 = false } = opciones;
 
     let url = this.base + path;
     if (query) url += '?' + new URLSearchParams(Object.entries(query).map(([k, v]) => [k, String(v)])).toString();
@@ -76,11 +76,27 @@ export class HttpClient {
     }
 
     if (!respuesta.ok) {
+      if (respuesta.status === 401 && auth && !credencialEn401) {
+        await this.cerrarSesionVencida(token);
+        throw new UnauthorizedError();
+      }
+      // Un 401 en ruta pública o con credencialEn401 es un error de credenciales, no sesión vencida.
       throw new ApiError(await this.leerMensaje(respuesta), respuesta.status);
     }
     if (respuesta.status === 204) return undefined as T;
     const texto = await respuesta.text();
     return (texto ? JSON.parse(texto) : undefined) as T;
+  }
+
+  /**
+   * Cierra la sesión por un 401, pero solo si sigue siendo la misma con la que
+   * se hizo la petición. Un 401 tardío de un token viejo no debe borrar la
+   * sesión nueva que el usuario inició mientras tanto.
+   */
+  private async cerrarSesionVencida(tokenUsado: string | undefined): Promise<void> {
+    if (this.sesiones.get()?.token !== tokenUsado) return;
+    await this.sesiones.clear();
+    this.onUnauthorized();
   }
 
   /** Lee `mensaje` del cuerpo de error; si no sirve, usa el texto local. */

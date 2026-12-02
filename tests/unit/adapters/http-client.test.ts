@@ -73,6 +73,49 @@ describe('HttpClient: cabeceras y URL', () => {
   });
 });
 
+describe('HttpClient: sesión vencida (401)', () => {
+  it('limpia la sesión, avisa una vez y rechaza con UnauthorizedError', async () => {
+    const { http, sesiones, onUnauthorized } = armar((async () => json(401, { estado: 401, error: 'Unauthorized', mensaje: 'Token inválido' })) as typeof fetch);
+    await expect(http.request('/canciones')).rejects.toBeInstanceOf(UnauthorizedError);
+    expect(sesiones.get()).toBeNull();
+    expect(onUnauthorized).toHaveBeenCalledTimes(1);
+  });
+
+  it('un 401 tardío no borra una sesión más nueva ni avisa', async () => {
+    let soltar!: () => void;
+    const espera = new Promise<void>((r) => { soltar = r; });
+    const fetchFn = (async () => { await espera; return json(401, {}); }) as typeof fetch;
+    const { http, sesiones, onUnauthorized } = armar(fetchFn);
+    const resultado = expect(http.request('/canciones')).rejects.toBeInstanceOf(UnauthorizedError);
+    await sesiones.save(sesionCon('tok-2'));
+    soltar();
+    await resultado;
+    expect(sesiones.get()?.token).toBe('tok-2');
+    expect(onUnauthorized).not.toHaveBeenCalled();
+  });
+
+  it('con credencialEn401 conserva la sesión y usa el mensaje del backend', async () => {
+    const { http, sesiones, onUnauthorized } = armar((async () => json(401, { estado: 401, error: 'Unauthorized', mensaje: 'La contraseña actual no es correcta' })) as typeof fetch);
+    const error = await fallo(http.request('/usuarios/me/password', { method: 'PUT', body: {}, credencialEn401: true }));
+    expect(error).toBeInstanceOf(ApiError);
+    expect(error).not.toBeInstanceOf(UnauthorizedError);
+    expect(error.status).toBe(401);
+    expect(error.message).toBe('La contraseña actual no es correcta');
+    expect(sesiones.get()?.token).toBe('tok-1');
+    expect(onUnauthorized).not.toHaveBeenCalled();
+  });
+
+  it('en ruta pública el 401 muestra el mensaje del backend sin efectos en la sesión', async () => {
+    const { http, sesiones, onUnauthorized } = armar((async () => json(401, { estado: 401, error: 'Unauthorized', mensaje: 'Correo/usuario o contraseña incorrectos' })) as typeof fetch);
+    const error = await fallo(http.request('/auth/login', { method: 'POST', body: {}, auth: false }));
+    expect(error).toBeInstanceOf(ApiError);
+    expect(error).not.toBeInstanceOf(UnauthorizedError);
+    expect(error.message).toBe('Correo/usuario o contraseña incorrectos');
+    expect(sesiones.get()?.token).toBe('tok-1');
+    expect(onUnauthorized).not.toHaveBeenCalled();
+  });
+});
+
 describe('HttpClient: otros errores', () => {
   it('403 conserva la sesión', async () => {
     const { http, sesiones, onUnauthorized } = armar((async () => json(403, {})) as typeof fetch);
