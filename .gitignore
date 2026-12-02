@@ -1,0 +1,16 @@
+# Archivos que no se versionan
+node_modules/
+dist/
+.env
+.env.local
+test-results/
+playwright-report/
+*.log
+android/app/build/
+android/build/
+android/.gradle/
+android/local.properties
+.idea/
+.vscode/
+.claude/
+CLAUDE.md

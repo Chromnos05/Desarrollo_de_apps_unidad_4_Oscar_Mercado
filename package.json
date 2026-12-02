@@ -1,0 +1,41 @@
+{
+  "name": "musicapp-ionic",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "android": "npm run build && npx cap sync android"
+  },
+  "dependencies": {
+    "@aparajita/capacitor-biometric-auth": "^10.0.0",
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/core": "^8.6.3",
+    "@capacitor/motion": "^8.0.1",
+    "@capacitor/preferences": "^8.0.1",
+    "@ionic/vue": "^8.8.21",
+    "@ionic/vue-router": "^8.8.21",
+    "ionicons": "^8.1.1",
+    "vue": "^3.5.46",
+    "vue-router": "^4.6.5"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^8.6.3",
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^26.6.11",
+    "@vitejs/plugin-vue": "^6.1.1",
+    "typescript": "~5.9",
+    "vite": "^7.3.8",
+    "vitest": "^5.1.2",
+    "vue-tsc": "^3.3.14"
+  }
+}
