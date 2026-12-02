@@ -1,0 +1,26 @@
+/* Colores globales de MusicApp para Ionic: violeta, rosa y turquesa sobre fondo lavanda. */
+:root {
+  --ion-color-primary: #6d28d9;
+  --ion-color-primary-rgb: 109, 40, 217;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #5f23bf;
+  --ion-color-primary-tint: #7a3ddd;
+
+  --ion-color-secondary: #db2777;
+  --ion-color-secondary-rgb: 219, 39, 119;
+  --ion-color-secondary-contrast: #ffffff;
+  --ion-color-secondary-contrast-rgb: 255, 255, 255;
+  --ion-color-secondary-shade: #c1226a;
+  --ion-color-secondary-tint: #df3d86;
+
+  --ion-color-tertiary: #0d9488;
+  --ion-color-tertiary-rgb: 13, 148, 136;
+  --ion-color-tertiary-contrast: #ffffff;
+  --ion-color-tertiary-contrast-rgb: 255, 255, 255;
+  --ion-color-tertiary-shade: #0b8277;
+  --ion-color-tertiary-tint: #25a094;
+
+  --ion-background-color: #f5f3ff;
+  --ion-background-color-rgb: 245, 243, 255;
+}
