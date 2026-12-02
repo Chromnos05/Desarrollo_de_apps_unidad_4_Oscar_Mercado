@@ -43,6 +43,47 @@ describe('cancionDesdeApi / cancionAApi', () => {
   });
 });
 
+describe('cancionDesdeApi con datos antiguos del servidor', () => {
+  const con = (cambios: Partial<CancionApi>) => cancionDesdeApi({ ...BOHEMIAN, ...cambios });
+  const anioQueViene = new Date().getFullYear() + 2;
+
+  it('conserva una fecha futura (más de un año adelante)', () => {
+    expect(con({ fechaLanzamiento: `${anioQueViene}-06-15` }).fechaLanzamiento.value).toBe(`${anioQueViene}-06-15`);
+  });
+
+  it('una fecha mal formada o imposible pasa a null', () => {
+    expect(con({ fechaLanzamiento: '31/10/1975' }).fechaLanzamiento.value).toBeNull();
+    expect(con({ fechaLanzamiento: '2026-02-30' }).fechaLanzamiento.value).toBeNull();
+  });
+
+  it('una posición 0 o no entera pasa a null', () => {
+    expect(con({ posicionEnAlbum: 0 }).posicionEnAlbum).toBeNull();
+    expect(con({ posicionEnAlbum: 1.5 }).posicionEnAlbum).toBeNull();
+  });
+
+  it('redondea la duración no entera y sube a 1 la no positiva', () => {
+    expect(con({ duracion: 354.5 }).duracion.segundos).toBe(355);
+    expect(con({ duracion: 0 }).duracion.segundos).toBe(1);
+    expect(con({ duracion: 0.2 }).duracion.segundos).toBe(1);
+    expect(con({ duracion: Number.NaN }).duracion.segundos).toBe(1);
+  });
+
+  it('nombre o ritmo vacíos no lanzan error', () => {
+    const c = con({ nombre: '  ', ritmo: '' });
+    expect(c.nombre).toBe('(sin nombre)');
+    expect(c.ritmo).toBe('Rock');
+  });
+
+  it('una fila antigua combinada se mapea completa', () => {
+    const c = con({
+      ritmo: 'Bolero', album: null, posicionEnAlbum: null, banda: null,
+      interprete: null, autor: null, fechaLanzamiento: `${anioQueViene}-01-01`,
+    });
+    expect(c.ritmo).toBe('Bolero');
+    expect(c.fechaLanzamiento.value).toBe(`${anioQueViene}-01-01`);
+  });
+});
+
 describe('usuarioDesdeApi', () => {
   it('construye el usuario del dominio', () => {
     const u = usuarioDesdeApi(USUARIO);

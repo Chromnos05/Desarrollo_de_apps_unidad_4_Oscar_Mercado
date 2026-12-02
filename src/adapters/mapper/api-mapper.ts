@@ -1,4 +1,5 @@
 // Traduce entre el JSON de la API y los modelos del dominio. Capa: adaptadores.
+import { RITMO_POR_DEFECTO } from '../../domain/constants/musica';
 import { Cancion } from '../../domain/model/Cancion';
 import type { Session } from '../../domain/model/Session';
 import { Usuario } from '../../domain/model/Usuario';
@@ -8,24 +9,42 @@ import type { CancionApi, SesionApi, UsuarioApi } from '../dto/responses/api-res
 /** Vigencia que se asume cuando el token no permite leer su vencimiento. */
 const RESPALDO_MS = 23 * 3600 * 1000;
 
+/** Referencia lejana para que el límite de "hoy + 1 año" no se aplique a datos del servidor. */
+const HOY_LEJANO = new Date(9998, 11, 31);
+
+/** Devuelve la fecha si es un día real en formato AAAA-MM-DD; si no, null. */
+function fechaValida(raw: string | null): string | null {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec((raw ?? '').trim());
+  if (!m) return null;
+  const [anio, mes, dia] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  const real = new Date(anio, mes - 1, dia);
+  const existe = real.getFullYear() === anio && real.getMonth() === mes - 1 && real.getDate() === dia;
+  return existe ? m[0] : null;
+}
+
 /**
  * Convierte la canción de la API en el modelo del dominio.
- * El dominio acepta ritmos fuera de la lista y opcionales en null, así que
- * los datos antiguos del servidor no rompen la carga.
+ * Los datos del servidor se muestran aunque no pasen las reglas de los
+ * formularios (ritmo desconocido, fecha futura, duración decimal...): aquí se
+ * ajustan para que la construcción nunca falle. Si el usuario edita la
+ * canción, el formulario vuelve a validarla con las reglas normales.
  */
 export function cancionDesdeApi(dto: CancionApi): Cancion {
+  const posicion = dto.posicionEnAlbum;
+  // Solo afecta a lo que se muestra: el servidor conserva su valor original.
+  const duracion = Number.isFinite(dto.duracion) && dto.duracion > 0 ? Math.max(1, Math.round(dto.duracion)) : 1;
   return new Cancion({
     id: dto.id,
-    nombre: dto.nombre,
-    ritmo: dto.ritmo,
-    duracion: dto.duracion,
+    nombre: (dto.nombre ?? '').trim() === '' ? '(sin nombre)' : dto.nombre,
+    ritmo: (dto.ritmo ?? '').trim() === '' ? RITMO_POR_DEFECTO : dto.ritmo,
+    duracion,
     album: dto.album,
-    posicionEnAlbum: dto.posicionEnAlbum,
+    posicionEnAlbum: typeof posicion === 'number' && Number.isInteger(posicion) && posicion > 0 ? posicion : null,
     banda: dto.banda,
     interprete: dto.interprete,
     autor: dto.autor,
-    fechaLanzamiento: dto.fechaLanzamiento,
-  });
+    fechaLanzamiento: fechaValida(dto.fechaLanzamiento),
+  }, HOY_LEJANO);
 }
 
 /** Arma el cuerpo para crear o actualizar; el id va en la ruta, no en el cuerpo. */
