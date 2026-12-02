@@ -1,12 +1,10 @@
-<!-- Componente raíz de la interfaz (capa entrypoint/gui): contenedor de Ionic. -->
+<!-- Componente raíz de la interfaz (capa entrypoint/gui): contenedor de Ionic con la salida de rutas. -->
 <script setup lang="ts">
-import { IonApp, IonContent, IonPage } from '@ionic/vue';
+import { IonApp, IonRouterOutlet } from '@ionic/vue';
 </script>
 
 <template>
   <IonApp>
-    <IonPage>
-      <IonContent class="ion-padding">MusicApp</IonContent>
-    </IonPage>
+    <IonRouterOutlet />
   </IonApp>
 </template>
