@@ -15,6 +15,7 @@ export interface OpcionesPeticion {
 
 const MENSAJE_RED = 'No hay conexión con el servidor. Revisa tu internet e intenta de nuevo.';
 const MENSAJE_TIEMPO = 'El servidor está tardando en responder; puede estar despertando. Intenta de nuevo.';
+const MENSAJE_INESPERADO = 'El servidor respondió algo inesperado. Intenta de nuevo.';
 
 /** Mensaje local para cuando el cuerpo de error no trae `mensaje`. */
 function mensajeLocal(estado: number): string {
@@ -85,7 +86,13 @@ export class HttpClient {
     }
     if (respuesta.status === 204) return undefined as T;
     const texto = await respuesta.text();
-    return (texto ? JSON.parse(texto) : undefined) as T;
+    if (!texto) return undefined as T;
+    try {
+      return JSON.parse(texto) as T;
+    } catch {
+      // Un 2xx con HTML u otro texto (por ejemplo, una página de un proxy) no debe salir como SyntaxError.
+      throw new ApiError(MENSAJE_INESPERADO, respuesta.status);
+    }
   }
 
   /**

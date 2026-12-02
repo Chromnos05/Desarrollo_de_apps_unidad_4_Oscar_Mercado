@@ -165,3 +165,13 @@ describe('HttpClient: otros errores', () => {
     expect(error.message).toBe('No hay conexión con el servidor. Revisa tu internet e intenta de nuevo.');
   });
 });
+
+describe('HttpClient: respuestas que no son JSON', () => {
+  it('un 2xx con cuerpo que no es JSON lanza ApiError con mensaje amable', async () => {
+    const { http } = armar((async () => new Response('<html>Bad gateway</html>', { status: 200 })) as typeof fetch);
+    const error = await fallo(http.request('/x'));
+    expect(error).toBeInstanceOf(ApiError);
+    expect(error.status).toBe(200);
+    expect(error.message).toBe('El servidor respondió algo inesperado. Intenta de nuevo.');
+  });
+});
