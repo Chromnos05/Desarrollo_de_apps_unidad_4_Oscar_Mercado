@@ -34,7 +34,7 @@ async function buscarNombre() {
 
 <template>
   <TarjetaReporte
-    titulo="Por username" :total="porUsername?.length ?? null" :ocupado="peticionUsername.ocupado.value"
+    titulo="Por username" :orden="0" :total="porUsername?.length ?? null" :ocupado="peticionUsername.ocupado.value"
     :error="peticionUsername.error.value" :lento="peticionUsername.lento.value" @buscar="buscarUsername"
   >
     <IonItem>
@@ -48,7 +48,7 @@ async function buscarNombre() {
   </TarjetaReporte>
 
   <TarjetaReporte
-    titulo="Por nombre" :total="porNombre?.length ?? null" :ocupado="peticionNombre.ocupado.value"
+    titulo="Por nombre" :orden="1" :total="porNombre?.length ?? null" :ocupado="peticionNombre.ocupado.value"
     :error="peticionNombre.error.value" :lento="peticionNombre.lento.value" @buscar="buscarNombre"
   >
     <IonItem>

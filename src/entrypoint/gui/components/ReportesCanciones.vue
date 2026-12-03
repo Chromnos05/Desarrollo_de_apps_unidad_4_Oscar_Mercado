@@ -87,7 +87,7 @@ async function buscarDuracion() {
 
 <template>
   <TarjetaReporte
-    titulo="Por ritmo" :total="porRitmo?.length ?? null" :ocupado="peticionRitmo.ocupado.value"
+    titulo="Por ritmo" :orden="0" :total="porRitmo?.length ?? null" :ocupado="peticionRitmo.ocupado.value"
     :error="peticionRitmo.error.value" :lento="peticionRitmo.lento.value" @buscar="buscarRitmo"
   >
     <IonItem>
@@ -99,7 +99,7 @@ async function buscarDuracion() {
   </TarjetaReporte>
 
   <TarjetaReporte
-    titulo="Por fechas" :total="porFechas?.length ?? null" :ocupado="peticionFechas.ocupado.value"
+    titulo="Por fechas" :orden="1" :total="porFechas?.length ?? null" :ocupado="peticionFechas.ocupado.value"
     :error="peticionFechas.error.value" :lento="peticionFechas.lento.value" @buscar="buscarFechas"
   >
     <IonItem button :detail="false" @click="modalDesde = true">
@@ -112,7 +112,7 @@ async function buscarDuracion() {
   </TarjetaReporte>
 
   <TarjetaReporte
-    titulo="Por duración" :total="porDuracion?.length ?? null" :ocupado="peticionDuracion.ocupado.value"
+    titulo="Por duración" :orden="2" :total="porDuracion?.length ?? null" :ocupado="peticionDuracion.ocupado.value"
     :error="peticionDuracion.error.value" :lento="peticionDuracion.lento.value" @buscar="buscarDuracion"
   >
     <IonItem>
@@ -126,10 +126,17 @@ async function buscarDuracion() {
     <template #resultados><FilaCancion v-for="c in porDuracion" :key="c.id" :cancion="c" /></template>
   </TarjetaReporte>
 
-  <IonModal :is-open="modalDesde" @did-dismiss="modalDesde = false">
-    <IonDatetime presentation="date" :value="desde ?? undefined" @ion-change="elegirDesde" />
+  <!-- Con los botones por defecto, ion-change solo llega al pulsar Listo; Cancelar cierra sin tocar la fecha. -->
+  <IonModal class="modal-fecha" :is-open="modalDesde" :keep-contents-mounted="false" @did-dismiss="modalDesde = false">
+    <IonDatetime
+      presentation="date" :show-default-buttons="true" :value="desde ?? undefined" cancel-text="Cancelar" done-text="Listo"
+      @ion-change="elegirDesde" @ion-cancel="modalDesde = false"
+    />
   </IonModal>
-  <IonModal :is-open="modalHasta" @did-dismiss="modalHasta = false">
-    <IonDatetime presentation="date" :value="hasta ?? undefined" @ion-change="elegirHasta" />
+  <IonModal class="modal-fecha" :is-open="modalHasta" :keep-contents-mounted="false" @did-dismiss="modalHasta = false">
+    <IonDatetime
+      presentation="date" :show-default-buttons="true" :value="hasta ?? undefined" cancel-text="Cancelar" done-text="Listo"
+      @ion-change="elegirHasta" @ion-cancel="modalHasta = false"
+    />
   </IonModal>
 </template>

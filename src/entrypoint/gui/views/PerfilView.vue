@@ -236,13 +236,30 @@ async function eliminarCuenta() {
 h2 {
   margin: 24px 0 12px;
   font-size: 1.1rem;
-  color: var(--ion-color-primary);
+  color: var(--mus-violeta);
 }
 .campo {
   margin-top: 16px;
 }
 form {
   margin-bottom: 8px;
+}
+/* El acordeón queda como una superficie oscura con borde, igual que las tarjetas. */
+ion-accordion-group {
+  margin-top: 24px;
+  border: 1px solid var(--mus-borde);
+  border-radius: 12px;
+  overflow: hidden;
+}
+ion-accordion ion-item[slot='header'] {
+  --background: var(--mus-superficie);
+  --color: var(--ion-text-color);
+}
+ion-accordion [slot='content'] {
+  background: var(--mus-superficie);
+}
+ion-accordion ion-list {
+  background: transparent;
 }
 .cargando {
   display: flex;

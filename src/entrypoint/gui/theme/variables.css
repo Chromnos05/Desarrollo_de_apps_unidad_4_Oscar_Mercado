@@ -1,11 +1,11 @@
-/* Colores globales de MusicApp para Ionic: violeta, rosa y turquesa sobre fondo lavanda. */
+/* Tema oscuro de MusicApp para Ionic: violeta, rosa y turquesa sobre fondo ciruela, con la fuente Outfit. */
 :root {
-  --ion-color-primary: #6d28d9;
-  --ion-color-primary-rgb: 109, 40, 217;
+  --ion-color-primary: #7c3aed;
+  --ion-color-primary-rgb: 124, 58, 237;
   --ion-color-primary-contrast: #ffffff;
   --ion-color-primary-contrast-rgb: 255, 255, 255;
-  --ion-color-primary-shade: #5f23bf;
-  --ion-color-primary-tint: #7a3ddd;
+  --ion-color-primary-shade: #7034d5;
+  --ion-color-primary-tint: #894eef;
 
   --ion-color-secondary: #db2777;
   --ion-color-secondary-rgb: 219, 39, 119;
@@ -20,7 +20,41 @@
   --ion-color-tertiary-contrast-rgb: 255, 255, 255;
   --ion-color-tertiary-shade: #0b8277;
   --ion-color-tertiary-tint: #25a094;
+}
 
-  --ion-background-color: #f5f3ff;
-  --ion-background-color-rgb: 245, 243, 255;
+/* La paleta oscura de Ionic declara fondo, texto, ítem, tarjeta, barra y pestañas en ":root.md" y ":root.ios",
+   selectores más específicos que ":root". Se repiten aquí para que los valores de MusicApp ganen sin importar el orden. */
+:root,
+:root.md,
+:root.ios {
+  --ion-background-color: #13111c;
+  --ion-background-color-rgb: 19, 17, 28;
+  --ion-text-color: #f5f3ff;
+  --ion-text-color-rgb: 245, 243, 255;
+  --ion-item-background: #1f1b2e;
+  --ion-card-background: #1f1b2e;
+  --ion-toolbar-background: #1f1b2e;
+  --ion-tab-bar-background: #1f1b2e;
+  --ion-tab-bar-background-focused: #2a2440;
+  --ion-toolbar-border-color: #3b3554;
+  --ion-border-color: #3b3554;
+  --ion-overlay-background-color: #1f1b2e;
+  --ion-font-family: 'Outfit', sans-serif;
+
+  /* Variables propias: superficies, texto secundario y acentos claros para íconos y detalles. */
+  --mus-superficie: #1f1b2e;
+  --mus-realce: #2a2440;
+  --mus-borde: #3b3554;
+  --mus-texto-2: #8b85a3;
+  --mus-violeta: #a78bfa;
+  --mus-rosa: #f472b6;
+  --mus-turquesa: #5eead4;
+  --mus-ambar: #fde68a;
+}
+
+/* En iOS la paleta oscura redefine el fondo y la barra de los modales (el calendario del formulario usa uno). */
+:root.ios ion-modal {
+  --ion-background-color: #1f1b2e;
+  --ion-toolbar-background: #1f1b2e;
+  --ion-toolbar-border-color: #3b3554;
 }

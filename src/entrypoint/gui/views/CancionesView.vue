@@ -120,8 +120,8 @@ async function masCanciones(ev: CustomEvent) {
       <EstadoVacio v-else-if="cargada && filtradas.length === 0" mensaje="Ninguna canción coincide con la búsqueda." />
 
       <IonList v-else-if="cargada">
-        <IonItemSliding v-for="c in mostradas" :key="c.id">
-          <FilaCancion :cancion="c" enlace />
+        <IonItemSliding v-for="(c, indice) in mostradas" :key="c.id">
+          <FilaCancion :cancion="c" :orden="indice" enlace />
           <IonItemOptions side="end">
             <IonItemOption color="danger" :aria-label="`Eliminar ${c.nombre}`" @click="eliminar(c, ($event.target as HTMLElement).closest('ion-item-sliding'))">
               Eliminar
@@ -135,7 +135,7 @@ async function masCanciones(ev: CustomEvent) {
       </IonInfiniteScroll>
 
       <IonFab slot="fixed" vertical="bottom" horizontal="end">
-        <IonFabButton router-link="/tabs/canciones/nueva" aria-label="Nueva">
+        <IonFabButton class="rebota" router-link="/tabs/canciones/nueva" aria-label="Nueva">
           <IonIcon :icon="add" />
         </IonFabButton>
       </IonFab>

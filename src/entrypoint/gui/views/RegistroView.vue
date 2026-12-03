@@ -3,7 +3,7 @@
 import { reactive } from 'vue';
 import { IonButton, IonContent, IonInput, IonPage, toastController } from '@ionic/vue';
 import { useRouter } from 'vue-router';
-import EncabezadoMarca from '../components/EncabezadoMarca.vue';
+import DiscoGiratorio from '../components/DiscoGiratorio.vue';
 import AvisoPeticion from '../components/AvisoPeticion.vue';
 import { useApplication } from '../context';
 import { usePeticion } from '../composables/usePeticion';
@@ -27,9 +27,13 @@ async function registrar() {
 
 <template>
   <IonPage>
-    <EncabezadoMarca titulo="Crear cuenta" />
     <IonContent class="ion-padding">
-      <form @submit.prevent="registrar">
+      <header class="cabecera entra" style="--orden: 0">
+        <DiscoGiratorio :tamano="48" />
+        <h1>Crear cuenta</h1>
+      </header>
+
+      <form class="entra" style="--orden: 1" @submit.prevent="registrar">
         <IonInput
           v-model="form.nombre"
           label="Nombre completo"
@@ -90,7 +94,7 @@ async function registrar() {
         </IonButton>
       </form>
 
-      <div class="enlaces">
+      <div class="enlaces entra" style="--orden: 2">
         <router-link to="/login">¿Ya tienes cuenta? Inicia sesión</router-link>
       </div>
     </IonContent>
@@ -98,6 +102,21 @@ async function registrar() {
 </template>
 
 <style scoped>
+/* Cabecera dentro del contenido: el disco y el título van centrados sobre el fondo oscuro. */
+.cabecera {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  /* Sin IonHeader nadie reserva la barra de estado (edge-to-edge en Android): se suma el inset al margen superior. */
+  padding-top: var(--ion-safe-area-top, 0px);
+  margin: 8px 0 24px;
+}
+.cabecera h1 {
+  margin: 0;
+  font-size: 1.5rem;
+  color: var(--ion-text-color);
+}
 .campo {
   margin-top: 16px;
 }
@@ -107,6 +126,6 @@ async function registrar() {
   margin-top: 16px;
 }
 .enlaces a {
-  color: var(--ion-color-primary);
+  color: var(--mus-violeta);
 }
 </style>

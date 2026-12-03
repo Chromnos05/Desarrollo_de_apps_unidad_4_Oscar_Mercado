@@ -1,0 +1,84 @@
+/* Animaciones globales de la interfaz (capa de presentación): entrada escalonada, giro, rebote y brillo. */
+
+/* Entrada de elementos: 400 ms; --orden desfasa 70 ms a cada elemento y el CSS lo limita a 9, así que solo se escalonan 10. */
+@keyframes entra {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.entra {
+  /* "both" mantiene el estado inicial durante el desfase para que no parpadee antes de entrar. */
+  animation: entra 400ms ease-out both;
+  animation-delay: calc(min(var(--orden, 0), 9) * 70ms);
+}
+
+/* Rotación continua del disco: una vuelta cada 6 s, a velocidad constante. */
+@keyframes gira {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.gira {
+  animation: gira 6s linear infinite;
+}
+
+/* Aparición con rebote (botón de reproducir y similares): termina a los 600 ms. */
+@keyframes rebota {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+  80% {
+    transform: scale(0.95);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.rebota {
+  animation: rebota 600ms ease-out both;
+}
+
+/* Pulso suave de opacidad entre 0,6 y 1, cada 2,5 s. */
+@keyframes brilla {
+  0%,
+  100% {
+    opacity: 0.6;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.brilla {
+  animation: brilla 2.5s ease-in-out infinite;
+}
+
+/* Movimiento reducido: ninguna animación corre y todo queda en su estado final, sin elementos ocultos. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .entra,
+  .rebota,
+  .brilla {
+    opacity: 1;
+    transform: none;
+  }
+}

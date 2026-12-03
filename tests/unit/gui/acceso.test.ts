@@ -1,6 +1,6 @@
 // Pruebas del control de acceso a las pantallas (capa entrypoint/gui). No monta la interfaz.
 import { describe, expect, it } from 'vitest';
-import { destinoSeguro, resolverAcceso } from '../../../src/entrypoint/gui/acceso';
+import { destinoSeguro, resolverAcceso, rutaDeArranque } from '../../../src/entrypoint/gui/acceso';
 
 describe('destinoSeguro', () => {
   it('acepta rutas internas', () => {
@@ -30,5 +30,17 @@ describe('resolverAcceso', () => {
 
   it('deja pasar las rutas privadas con sesión', () => {
     expect(resolverAcceso({ fullPath: '/tabs/canciones', meta: {} }, true)).toBe(true);
+  });
+});
+
+describe('rutaDeArranque', () => {
+  it('en el celular con sesión guardada abre el login para pedir la huella', () => {
+    expect(rutaDeArranque(true, true)).toBe('/login?arranque=1');
+  });
+
+  it('sin sesión o en el navegador deja el arranque normal', () => {
+    expect(rutaDeArranque(false, true)).toBeNull();
+    expect(rutaDeArranque(true, false)).toBeNull();
+    expect(rutaDeArranque(false, false)).toBeNull();
   });
 });

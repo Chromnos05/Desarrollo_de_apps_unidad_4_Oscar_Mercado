@@ -21,10 +21,10 @@ withDefaults(defineProps<{ mensaje: string; icono?: string }>(), { icono: musica
   gap: 8px;
   padding: 48px 24px;
   text-align: center;
-  color: var(--ion-color-medium);
+  color: var(--mus-texto-2);
 }
 .estado-vacio ion-icon {
   font-size: 56px;
-  color: var(--ion-color-primary-tint);
+  color: var(--mus-violeta);
 }
 </style>

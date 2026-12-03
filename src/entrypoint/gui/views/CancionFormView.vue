@@ -158,7 +158,7 @@ function elegirFecha(ev: CustomEvent) {
 <template>
   <IonPage>
     <IonHeader>
-      <IonToolbar color="primary">
+      <IonToolbar class="barra">
         <IonButtons slot="start">
           <IonBackButton default-href="/tabs/canciones" text="" />
         </IonButtons>
@@ -214,9 +214,26 @@ function elegirFecha(ev: CustomEvent) {
         </div>
       </form>
 
-      <IonModal :is-open="modalFecha" @did-dismiss="modalFecha = false">
-        <IonDatetime presentation="date" :value="fecha ?? undefined" :max="fechaMaxima" @ion-change="elegirFecha" />
+      <IonModal class="modal-fecha" :is-open="modalFecha" :keep-contents-mounted="false" @did-dismiss="modalFecha = false">
+        <!-- Con los botones por defecto, ion-change solo se emite al pulsar Listo; Cancelar cierra sin tocar la fecha. -->
+        <IonDatetime
+          presentation="date"
+          :show-default-buttons="true"
+          :value="fecha ?? undefined"
+          :max="fechaMaxima"
+          cancel-text="Cancelar"
+          done-text="Listo"
+          @ion-change="elegirFecha"
+          @ion-cancel="modalFecha = false"
+        />
       </IonModal>
     </IonContent>
   </IonPage>
 </template>
+
+<style scoped>
+/* La barra ya es oscura por el tema global; los íconos llevan el acento violeta para seguir legibles. */
+.barra ion-buttons {
+  --color: var(--mus-violeta);
+}
+</style>

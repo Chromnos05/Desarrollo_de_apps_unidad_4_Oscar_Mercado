@@ -6,7 +6,8 @@ import {
 } from '@ionic/vue';
 import { eyeOffOutline, eyeOutline, fingerPrintOutline } from 'ionicons/icons';
 import { useRoute, useRouter } from 'vue-router';
-import EncabezadoMarca from '../components/EncabezadoMarca.vue';
+import DiscoGiratorio from '../components/DiscoGiratorio.vue';
+import Ecualizador from '../components/Ecualizador.vue';
 import AvisoPeticion from '../components/AvisoPeticion.vue';
 import { useApplication } from '../context';
 import { usePeticion } from '../composables/usePeticion';
@@ -24,8 +25,11 @@ const expirada = route.query.expirada === '1';
 const puedeHuella = ref(false);
 
 // La huella solo sirve si el dispositivo la soporta y hay una sesión guardada que reabrir.
+// Al abrir la app con sesión guardada (?arranque=1) el diálogo de huella aparece solo;
+// si se cancela, queda la pantalla con el botón de huella y el formulario de contraseña.
 onMounted(async () => {
   puedeHuella.value = auth.sesionActual() !== null && (await auth.huellaDisponible());
+  if (puedeHuella.value && route.query.arranque === '1') await entrarConHuella();
 });
 
 // Si el campo ya parece un correo se lo pasamos a recuperar para ahorrar un paso.
@@ -65,13 +69,19 @@ async function entrarConHuella() {
 
 <template>
   <IonPage>
-    <EncabezadoMarca titulo="Iniciar sesión" />
     <IonContent class="ion-padding">
-      <IonText v-if="expirada" color="warning" role="status">
+      <header class="cabecera entra" style="--orden: 0">
+        <DiscoGiratorio :tamano="72" />
+        <h1>MusicApp</h1>
+        <Ecualizador :barras="5" />
+        <h2 class="subtitulo">Iniciar sesión</h2>
+      </header>
+
+      <IonText v-if="expirada" color="warning" role="status" class="entra" style="--orden: 1">
         <p>Tu sesión expiró. Inicia sesión de nuevo.</p>
       </IonText>
 
-      <form @submit.prevent="entrar">
+      <form class="entra" style="--orden: 2" @submit.prevent="entrar">
         <IonInput
           v-model="usuario"
           label="Usuario o correo"
@@ -110,12 +120,12 @@ async function entrarConHuella() {
         </IonButton>
       </form>
 
-      <IonButton v-if="puedeHuella" expand="block" fill="outline" :disabled="ocupado" @click="entrarConHuella">
+      <IonButton v-if="puedeHuella" class="entra" style="--orden: 3" expand="block" fill="outline" color="tertiary" :disabled="ocupado" @click="entrarConHuella">
         <IonIcon slot="start" :icon="fingerPrintOutline" />
         Entrar con huella
       </IonButton>
 
-      <div class="enlaces">
+      <div class="enlaces entra" style="--orden: 4">
         <router-link to="/registro">Crear cuenta</router-link>
         <router-link :to="enlaceRecuperar">¿Olvidaste tu contraseña?</router-link>
       </div>
@@ -124,6 +134,27 @@ async function entrarConHuella() {
 </template>
 
 <style scoped>
+/* Cabecera dentro del contenido: el disco y el título van centrados sobre el fondo oscuro. */
+.cabecera {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  /* Sin IonHeader nadie reserva la barra de estado (edge-to-edge en Android): se suma el inset al margen superior. */
+  padding-top: var(--ion-safe-area-top, 0px);
+  margin: 8px 0 24px;
+}
+.cabecera h1 {
+  margin: 0;
+  font-size: 1.5rem;
+  color: var(--ion-text-color);
+}
+.subtitulo {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 400;
+  color: var(--mus-texto-2);
+}
 .campo {
   margin-top: 16px;
 }
@@ -138,6 +169,6 @@ form {
   margin-top: 16px;
 }
 .enlaces a {
-  color: var(--ion-color-primary);
+  color: var(--mus-violeta);
 }
 </style>
