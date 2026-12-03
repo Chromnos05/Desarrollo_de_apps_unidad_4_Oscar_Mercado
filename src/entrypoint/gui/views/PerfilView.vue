@@ -6,21 +6,27 @@ import {
   IonPage, IonSpinner, onIonViewWillEnter,
 } from '@ionic/vue';
 import { eyeOffOutline, eyeOutline } from 'ionicons/icons';
+import { useRouter } from 'vue-router';
 import type { UsuarioResponse } from '../../../application/dto/responses/responses';
 import EncabezadoMarca from '../components/EncabezadoMarca.vue';
 import AvisoPeticion from '../components/AvisoPeticion.vue';
 import EstadoVacio from '../components/EstadoVacio.vue';
 import { useApplication } from '../context';
 import { usePeticion } from '../composables/usePeticion';
-import { avisar } from '../composables/avisos';
+import { avisar, confirmar } from '../composables/avisos';
 
-const { usuarios } = useApplication();
+const { auth, usuarios } = useApplication();
+const router = useRouter();
 
 // Cada formulario tiene su propia petición: así un error o una espera no se mezclan con el otro.
 const carga = usePeticion();
 const guardado = usePeticion();
 const clave = usePeticion();
 const lista = usePeticion();
+const salida = usePeticion();
+const baja = usePeticion();
+// Una alerta abierta ignora nuevos toques: baja.ocupado aún es falso mientras se confirma.
+let confirmando = false;
 
 const email = ref('');
 const username = ref('');
@@ -74,6 +80,31 @@ async function alAbrirAcordeon(ev: CustomEvent) {
   await lista.ejecutar(async () => {
     registrados.value = await usuarios.listar();
     registradosCargados.value = true;
+  });
+}
+
+// La navegación va dentro de ejecutar para que el botón siga bloqueado hasta salir de la pantalla.
+async function cerrarSesion() {
+  await salida.ejecutar(async () => {
+    await auth.cerrarSesion();
+    await router.replace('/login');
+  });
+}
+
+async function eliminarCuenta() {
+  if (confirmando) return;
+  confirmando = true;
+  let acepta = false;
+  try {
+    acepta = await confirmar('Se eliminarán tu cuenta y tus datos. Esta acción no se puede deshacer.');
+  } finally {
+    confirmando = false;
+  }
+  if (!acepta) return;
+  await baja.ejecutar(async () => {
+    // El caso de uso ya borra la sesión local; aquí solo se avisa y se sale.
+    await avisar(await usuarios.eliminarCuenta());
+    await router.replace('/login');
   });
 }
 </script>
@@ -188,6 +219,15 @@ async function alAbrirAcordeon(ev: CustomEvent) {
           </div>
         </IonAccordion>
       </IonAccordionGroup>
+
+      <h2>Cuenta</h2>
+      <IonButton expand="block" fill="outline" :disabled="salida.ocupado.value || baja.ocupado.value" @click="cerrarSesion">
+        Cerrar sesión
+      </IonButton>
+      <AvisoPeticion :error="baja.error.value" :lento="baja.lento.value" />
+      <IonButton expand="block" color="danger" :disabled="salida.ocupado.value || baja.ocupado.value" @click="eliminarCuenta">
+        {{ baja.ocupado.value ? 'Eliminando…' : 'Eliminar mi cuenta' }}
+      </IonButton>
     </IonContent>
   </IonPage>
 </template>
