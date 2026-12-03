@@ -128,6 +128,8 @@ async function restablecer() {
   flex-direction: column;
   align-items: center;
   gap: 8px;
+  /* Sin IonHeader nadie reserva la barra de estado (edge-to-edge en Android): se suma el inset al margen superior. */
+  padding-top: var(--ion-safe-area-top, 0px);
   margin: 8px 0 24px;
 }
 .cabecera h1 {

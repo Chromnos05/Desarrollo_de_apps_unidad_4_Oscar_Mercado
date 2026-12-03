@@ -71,7 +71,7 @@ async function entrarConHuella() {
         <DiscoGiratorio :tamano="72" />
         <h1>MusicApp</h1>
         <Ecualizador :barras="5" />
-        <p class="subtitulo">Iniciar sesión</p>
+        <h2 class="subtitulo">Iniciar sesión</h2>
       </header>
 
       <IonText v-if="expirada" color="warning" role="status" class="entra" style="--orden: 1">
@@ -137,6 +137,8 @@ async function entrarConHuella() {
   flex-direction: column;
   align-items: center;
   gap: 8px;
+  /* Sin IonHeader nadie reserva la barra de estado (edge-to-edge en Android): se suma el inset al margen superior. */
+  padding-top: var(--ion-safe-area-top, 0px);
   margin: 8px 0 24px;
 }
 .cabecera h1 {
@@ -146,6 +148,8 @@ async function entrarConHuella() {
 }
 .subtitulo {
   margin: 0;
+  font-size: 1rem;
+  font-weight: 400;
   color: var(--mus-texto-2);
 }
 .campo {
