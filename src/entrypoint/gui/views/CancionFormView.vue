@@ -9,6 +9,7 @@ import {
 import { trashOutline } from 'ionicons/icons';
 import { useRoute, useRouter } from 'vue-router';
 import { RITMOS, RITMO_POR_DEFECTO } from '../../../domain/constants/musica';
+import { ApiError } from '../../../domain/exceptions/errors';
 import AvisoPeticion from '../components/AvisoPeticion.vue';
 import { useApplication } from '../context';
 import { usePeticion } from '../composables/usePeticion';
@@ -29,6 +30,11 @@ const form = reactive({
 });
 const fecha = ref<string | null>(null);
 const modalFecha = ref(false);
+// Se decide por la ruta y no por id: si la carga falla, id sigue en null pero la pantalla sigue siendo de edición.
+const editando = ref(false);
+const cargaFallida = ref(false);
+// Una alerta abierta ignora nuevos toques: borrado.ocupado aún es falso mientras se confirma.
+let confirmando = false;
 
 /** Una canción antigua puede traer un ritmo que ya no está en la lista: se conserva como opción extra. */
 const ritmos = computed<string[]>(() =>
@@ -49,6 +55,8 @@ const textoFecha = computed(() => {
 
 function reiniciar() {
   id.value = null;
+  editando.value = false;
+  cargaFallida.value = false;
   nombreOriginal.value = '';
   Object.assign(form, {
     nombre: '', ritmo: RITMO_POR_DEFECTO, minutos: '', segundos: '', posicion: '',
@@ -64,9 +72,29 @@ onIonViewWillEnter(async () => {
   reiniciar();
   const param = route.params.id;
   if (typeof param !== 'string') return;
+  editando.value = true;
   const numero = Number(param);
+  // Un id como "abc" no se envía al servidor: se trata como una carga fallida.
+  if (!Number.isInteger(numero) || numero <= 0) {
+    cargaFallida.value = true;
+    carga.error.value = 'La canción no existe';
+    return;
+  }
+  cargaFallida.value = true;
   await carga.ejecutar(async () => {
-    const c = await canciones.obtener(numero);
+    let c;
+    try {
+      c = await canciones.obtener(numero);
+    } catch (e) {
+      // 404: la canción ya no existe, no tiene sentido quedarse en el formulario.
+      if (e instanceof ApiError && e.status === 404) {
+        await avisar(e.message, 'warning');
+        await router.replace('/tabs/canciones');
+        return;
+      }
+      throw e;
+    }
+    cargaFallida.value = false;
     id.value = c.id;
     nombreOriginal.value = c.nombre;
     Object.assign(form, {
@@ -84,7 +112,6 @@ const aNumero = (t: string) => (t.trim() === '' ? 0 : Number(t));
 async function guardar() {
   // El aviso y la navegación van dentro de ejecutar para que el botón siga bloqueado hasta salir.
   await guardado.ejecutar(async () => {
-    const editando = id.value !== null;
     await canciones.guardar({
       id: id.value,
       nombre: form.nombre,
@@ -98,13 +125,21 @@ async function guardar() {
       autor: form.autor,
       fechaLanzamiento: fecha.value,
     });
-    await avisar(editando ? 'Canción actualizada' : 'Canción guardada');
+    await avisar(id.value !== null ? 'Canción actualizada' : 'Canción guardada');
     await router.replace('/tabs/canciones');
   });
 }
 
 async function eliminar() {
-  if (id.value === null || !(await confirmar(`¿Eliminar "${nombreOriginal.value}"?`))) return;
+  if (id.value === null || confirmando) return;
+  confirmando = true;
+  let acepta = false;
+  try {
+    acepta = await confirmar(`¿Eliminar "${nombreOriginal.value}"?`);
+  } finally {
+    confirmando = false;
+  }
+  if (!acepta) return;
   const idActual = id.value;
   await borrado.ejecutar(async () => {
     await avisar(await canciones.eliminar(idActual));
@@ -126,7 +161,7 @@ function elegirFecha(ev: CustomEvent) {
         <IonButtons slot="start">
           <IonBackButton default-href="/tabs/canciones" text="" />
         </IonButtons>
-        <IonTitle>{{ id === null ? 'Nueva canción' : 'Editar canción' }}</IonTitle>
+        <IonTitle>{{ editando ? 'Editar canción' : 'Nueva canción' }}</IonTitle>
         <IonButtons v-if="id !== null" slot="end">
           <IonButton aria-label="Eliminar canción" :disabled="borrado.ocupado.value" @click="eliminar">
             <IonIcon slot="icon-only" :icon="trashOutline" />
@@ -172,7 +207,7 @@ function elegirFecha(ev: CustomEvent) {
         <div class="ion-padding">
           <IonButton v-if="fecha" fill="clear" size="small" type="button" @click="fecha = null">Quitar fecha</IonButton>
           <AvisoPeticion :error="carga.error.value || guardado.error.value || borrado.error.value" :lento="guardado.lento.value || carga.lento.value" />
-          <IonButton type="submit" expand="block" :disabled="guardado.ocupado.value || carga.ocupado.value">
+          <IonButton type="submit" expand="block" :disabled="guardado.ocupado.value || carga.ocupado.value || cargaFallida">
             {{ guardado.ocupado.value ? 'Guardando…' : 'Guardar' }}
           </IonButton>
         </div>

@@ -24,6 +24,8 @@ const BLOQUE = 20;
 const { canciones } = useApplication();
 const carga = usePeticion();
 const borrado = usePeticion();
+// Una alerta abierta ignora nuevos toques: borrado.ocupado aún es falso mientras se confirma.
+let confirmando = false;
 
 const todas = ref<CancionResponse[]>([]);
 const cargada = ref(false);
@@ -46,7 +48,14 @@ onIonViewWillEnter(cargar);
 
 /** Pide confirmación, elimina y recarga. Si la canción ya no existe (404) lo avisa y recarga igual. */
 async function eliminar(c: CancionResponse, fila: HTMLIonItemSlidingElement | null) {
-  const acepta = await confirmar(`¿Eliminar "${c.nombre}"?`);
+  if (confirmando) return;
+  confirmando = true;
+  let acepta = false;
+  try {
+    acepta = await confirmar(`¿Eliminar "${c.nombre}"?`);
+  } finally {
+    confirmando = false;
+  }
   await fila?.close();
   if (!acepta) return;
   await borrado.ejecutar(async () => {
