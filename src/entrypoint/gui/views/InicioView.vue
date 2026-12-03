@@ -111,7 +111,7 @@ async function salir() {
 }
 .cifra {
   font-size: 2.5rem;
-  font-weight: 700;
+  font-weight: 500;
   color: var(--mus-rosa);
 }
 .correo {

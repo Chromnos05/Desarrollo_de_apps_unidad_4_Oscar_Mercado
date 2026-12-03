@@ -20,7 +20,7 @@ const texto = computed(() => props.ritmo?.trim() || 'Sin ritmo');
   padding: 2px 10px;
   border-radius: 999px;
   font-size: 0.75rem;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.4;
   white-space: nowrap;
 }

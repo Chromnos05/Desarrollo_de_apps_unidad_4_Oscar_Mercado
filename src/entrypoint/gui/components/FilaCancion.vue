@@ -29,10 +29,14 @@ function formatearFecha(iso: string): string {
   return `${dia}/${mes}/${anio}`;
 }
 
+// Se captura una sola vez: si la fila sube de posición al borrar o filtrar, no debe volver a animarse.
+const ordenInicial = props.orden;
+const entra = ordenInicial !== undefined && ordenInicial < 10;
+
 const detalle = computed(() => {
   const c = props.cancion;
   // El ritmo ya se muestra en el chip del final, así que no se repite aquí.
-  return [c.banda ?? c.interprete, c.fechaLanzamiento ? formatearFecha(c.fechaLanzamiento) : null]
+  return [c.duracionTexto, c.banda ?? c.interprete, c.fechaLanzamiento ? formatearFecha(c.fechaLanzamiento) : null]
     .filter((parte): parte is string => !!parte)
     .join(' · ');
 });
@@ -44,14 +48,13 @@ const detalle = computed(() => {
       La animación va en este contenedor interno y no en el IonItem: IonItemSliding desplaza el ion-item
       con su propio transform al deslizar, y una animación con fill "both" lo pisaría.
     -->
-    <div class="fila" :class="{ entra: orden !== undefined && orden < 10 }" :style="orden !== undefined && orden < 10 ? { '--orden': orden } : undefined">
+    <div class="fila" :class="{ entra }" :style="entra ? { '--orden': ordenInicial } : undefined">
       <span class="disco" :style="{ color: COLOR_FAMILIA[colorDeRitmo(cancion.ritmo)] }">
         <IonIcon :icon="discOutline" aria-hidden="true" />
       </span>
       <div class="textos">
         <h2>{{ cancion.nombre }}</h2>
         <p v-if="detalle">{{ detalle }}</p>
-        <p>{{ cancion.duracionTexto }}</p>
       </div>
       <ChipRitmo :ritmo="cancion.ritmo" />
     </div>
@@ -84,7 +87,7 @@ const detalle = computed(() => {
 .textos h2 {
   margin: 0;
   font-size: 1rem;
-  font-weight: 600;
+  font-weight: 500;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

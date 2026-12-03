@@ -43,6 +43,6 @@ ion-card {
 /* El total se resalta en turquesa para leerlo de un vistazo entre los resultados. */
 .total {
   color: var(--mus-turquesa);
-  font-weight: 700;
+  font-weight: 500;
 }
 </style>
