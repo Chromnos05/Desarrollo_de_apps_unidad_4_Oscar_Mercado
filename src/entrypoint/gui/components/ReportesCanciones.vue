@@ -126,10 +126,17 @@ async function buscarDuracion() {
     <template #resultados><FilaCancion v-for="c in porDuracion" :key="c.id" :cancion="c" /></template>
   </TarjetaReporte>
 
-  <IonModal :is-open="modalDesde" @did-dismiss="modalDesde = false">
-    <IonDatetime presentation="date" :value="desde ?? undefined" @ion-change="elegirDesde" />
+  <!-- Con los botones por defecto, ion-change solo llega al pulsar Listo; Cancelar cierra sin tocar la fecha. -->
+  <IonModal class="modal-fecha" :is-open="modalDesde" :keep-contents-mounted="false" @did-dismiss="modalDesde = false">
+    <IonDatetime
+      presentation="date" :show-default-buttons="true" :value="desde ?? undefined" cancel-text="Cancelar" done-text="Listo"
+      @ion-change="elegirDesde" @ion-cancel="modalDesde = false"
+    />
   </IonModal>
-  <IonModal :is-open="modalHasta" @did-dismiss="modalHasta = false">
-    <IonDatetime presentation="date" :value="hasta ?? undefined" @ion-change="elegirHasta" />
+  <IonModal class="modal-fecha" :is-open="modalHasta" :keep-contents-mounted="false" @did-dismiss="modalHasta = false">
+    <IonDatetime
+      presentation="date" :show-default-buttons="true" :value="hasta ?? undefined" cancel-text="Cancelar" done-text="Listo"
+      @ion-change="elegirHasta" @ion-cancel="modalHasta = false"
+    />
   </IonModal>
 </template>

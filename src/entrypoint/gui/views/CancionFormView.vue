@@ -236,10 +236,4 @@ function elegirFecha(ev: CustomEvent) {
 .barra ion-buttons {
   --color: var(--mus-violeta);
 }
-/* La hoja se ajusta al tamaño del calendario en vez de ocupar toda la pantalla. */
-.modal-fecha {
-  --width: fit-content;
-  --height: fit-content;
-  --border-radius: 16px;
-}
 </style>

@@ -43,3 +43,11 @@ ion-select {
   white-space: nowrap;
   border: 0;
 }
+
+/* Los modales de fecha (formulario y Reportes) se ajustan al tamaño del calendario en vez de ocupar toda la pantalla.
+   Va aquí y no en un componente porque ion-modal se teletransporta fuera del ámbito scoped. */
+ion-modal.modal-fecha {
+  --width: fit-content;
+  --height: fit-content;
+  --border-radius: 16px;
+}
