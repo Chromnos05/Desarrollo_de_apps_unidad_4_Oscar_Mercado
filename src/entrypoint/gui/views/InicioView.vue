@@ -63,7 +63,8 @@ async function salir() {
           <p class="total">
             <!-- La cifra animada cambia decenas de veces: se oculta a los lectores y se anuncia solo el total final. -->
             <span class="cifra brilla" aria-hidden="true">{{ cifra ?? '—' }}</span>
-            <span v-if="total !== null" class="solo-lector" aria-live="polite">{{ total }} {{ total === 1 ? 'canción' : 'canciones' }}</span>
+            <!-- La región viva existe desde el inicio y solo cambia su texto: una región insertada ya llena puede no anunciarse. -->
+            <span class="solo-lector" aria-live="polite">{{ total !== null ? `${total} ${total === 1 ? 'canción' : 'canciones'}` : '' }}</span>
             <span aria-hidden="true">{{ total === 1 ? 'canción' : 'canciones' }}</span>
           </p>
         </div>
