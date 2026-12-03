@@ -158,7 +158,7 @@ function elegirFecha(ev: CustomEvent) {
 <template>
   <IonPage>
     <IonHeader>
-      <IonToolbar color="primary">
+      <IonToolbar class="barra">
         <IonButtons slot="start">
           <IonBackButton default-href="/tabs/canciones" text="" />
         </IonButtons>
@@ -232,6 +232,14 @@ function elegirFecha(ev: CustomEvent) {
 </template>
 
 <style scoped>
+/* Misma barra oscura que EncabezadoMarca; los íconos llevan el acento violeta para seguir legibles. */
+.barra {
+  --background: var(--mus-superficie);
+  --color: var(--ion-text-color);
+}
+.barra ion-buttons {
+  --color: var(--mus-violeta);
+}
 /* La hoja se ajusta al tamaño del calendario en vez de ocupar toda la pantalla. */
 .modal-fecha {
   --width: fit-content;

@@ -19,7 +19,7 @@ const COLOR_FAMILIA: Record<FamiliaColor, string> = {
   violeta: 'var(--mus-violeta)',
   rosa: 'var(--mus-rosa)',
   turquesa: 'var(--mus-turquesa)',
-  ambar: '#FDE68A',
+  ambar: 'var(--mus-ambar)',
   gris: 'var(--mus-texto-2)',
 };
 

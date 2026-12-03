@@ -48,6 +48,7 @@
   --mus-violeta: #a78bfa;
   --mus-rosa: #f472b6;
   --mus-turquesa: #5eead4;
+  --mus-ambar: #fde68a;
 }
 
 /* En iOS la paleta oscura redefine el fondo y la barra de los modales (el calendario del formulario usa uno). */
