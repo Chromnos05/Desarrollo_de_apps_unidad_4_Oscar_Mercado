@@ -16,6 +16,7 @@ import { useApplication } from '../context';
 import { usePeticion } from '../composables/usePeticion';
 import { filtrarCanciones } from '../composables/filtrarCanciones';
 import { avisar, confirmar } from '../composables/avisos';
+import { useAgitado } from '../composables/useAgitado';
 
 /** Tamaño del bloque del scroll infinito. */
 const BLOQUE = 20;
@@ -59,6 +60,12 @@ async function eliminar(c: CancionResponse, fila: HTMLIonItemSlidingElement | nu
   });
   if (!borrado.error.value) await cargar();
 }
+
+// Agitar el teléfono recarga la lista, igual que tirar para refrescar.
+useAgitado(async () => {
+  await avisar('Actualizando lista…', 'success');
+  await cargar();
+});
 
 async function refrescar(ev: CustomEvent) {
   await cargar();
