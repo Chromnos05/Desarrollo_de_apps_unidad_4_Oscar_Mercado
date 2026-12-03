@@ -1,6 +1,7 @@
-<!-- Encabezado con degradado violeta a rosa y el logo de MusicApp (capa entrypoint/gui). -->
+<!-- Encabezado con barra oscura y el disco giratorio de MusicApp (capa entrypoint/gui). -->
 <script setup lang="ts">
 import { IonHeader, IonTitle, IonToolbar } from '@ionic/vue';
+import DiscoGiratorio from './DiscoGiratorio.vue';
 
 defineProps<{ titulo: string }>();
 </script>
@@ -8,7 +9,7 @@ defineProps<{ titulo: string }>();
 <template>
   <IonHeader>
     <IonToolbar class="marca">
-      <img slot="start" class="logo" src="/logo.png" alt="" />
+      <span slot="start" class="logo"><DiscoGiratorio :tamano="32" /></span>
       <IonTitle>{{ titulo }}</IonTitle>
       <slot name="fin" />
     </IonToolbar>
@@ -17,13 +18,11 @@ defineProps<{ titulo: string }>();
 
 <style scoped>
 .marca {
-  --background: linear-gradient(90deg, var(--ion-color-primary), var(--ion-color-secondary));
-  --color: #ffffff;
+  --background: var(--mus-superficie);
+  --color: var(--ion-text-color);
 }
 .logo {
-  width: 32px;
-  height: 32px;
+  display: flex;
   margin-inline: 12px 4px;
-  border-radius: 8px;
 }
 </style>
