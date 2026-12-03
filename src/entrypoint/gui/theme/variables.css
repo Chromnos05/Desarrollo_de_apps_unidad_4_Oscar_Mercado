@@ -20,7 +20,13 @@
   --ion-color-tertiary-contrast-rgb: 255, 255, 255;
   --ion-color-tertiary-shade: #0b8277;
   --ion-color-tertiary-tint: #25a094;
+}
 
+/* La paleta oscura de Ionic declara fondo, texto, ítem, tarjeta, barra y pestañas en ":root.md" y ":root.ios",
+   selectores más específicos que ":root". Se repiten aquí para que los valores de MusicApp ganen sin importar el orden. */
+:root,
+:root.md,
+:root.ios {
   --ion-background-color: #13111c;
   --ion-background-color-rgb: 19, 17, 28;
   --ion-text-color: #f5f3ff;
@@ -29,6 +35,8 @@
   --ion-card-background: #1f1b2e;
   --ion-toolbar-background: #1f1b2e;
   --ion-tab-bar-background: #1f1b2e;
+  --ion-tab-bar-background-focused: #2a2440;
+  --ion-toolbar-border-color: #3b3554;
   --ion-border-color: #3b3554;
   --ion-font-family: 'Outfit', sans-serif;
 
@@ -40,4 +48,11 @@
   --mus-violeta: #a78bfa;
   --mus-rosa: #f472b6;
   --mus-turquesa: #5eead4;
+}
+
+/* En iOS la paleta oscura redefine el fondo y la barra de los modales (el calendario del formulario usa uno). */
+:root.ios ion-modal {
+  --ion-background-color: #1f1b2e;
+  --ion-toolbar-background: #1f1b2e;
+  --ion-toolbar-border-color: #3b3554;
 }
