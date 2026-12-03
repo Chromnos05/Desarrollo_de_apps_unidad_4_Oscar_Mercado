@@ -6,7 +6,7 @@ import { createApp } from 'vue';
 import { sesiones, useCases } from './bootstrap/container';
 import App from './entrypoint/gui/App.vue';
 import { USE_CASES } from './entrypoint/gui/context';
-import { rutaDeArranque } from './entrypoint/gui/acceso';
+import { accionAtras, rutaDeArranque } from './entrypoint/gui/acceso';
 import { createAppRouter } from './entrypoint/gui/router';
 
 import '@ionic/vue/css/core.css';
@@ -35,10 +35,20 @@ async function iniciar(): Promise<void> {
     void router.replace('/login?expirada=1');
   });
 
-  // En Android, atrás retrocede en el historial y solo sale de la app cuando ya no hay a dónde volver.
-  void CapacitorApp.addListener('backButton', ({ canGoBack }) => {
-    if (canGoBack) router.back();
-    else void CapacitorApp.exitApp();
+  // Capacitor solo avisa del botón atrás a la página (y así a Ionic) si hay una escucha registrada;
+  // por eso esta queda vacía: la decisión se toma abajo, en el sistema de prioridades de Ionic.
+  void CapacitorApp.addListener('backButton', () => undefined);
+
+  // Prioridad 1: por encima del manejador del router de Ionic (0), que retrocedería por su cuenta,
+  // y por debajo de alertas, calendarios y menús (100). Así, si hay algo abierto, atrás solo lo
+  // cierra; si no, se vuelve a la pantalla anterior o se sale de la app.
+  document.addEventListener('ionBackButton', (ev) => {
+    const { register } = (ev as CustomEvent<{ register: (prioridad: number, manejar: () => void) => void }>).detail;
+    register(1, () => {
+      const hayHistorial = Boolean(router.options.history.state.back);
+      if (accionAtras(router.currentRoute.value.path, hayHistorial) === 'volver') router.back();
+      else void CapacitorApp.exitApp();
+    });
   });
 
   // Con sesión guardada en el celular se arranca en el login, que pide la huella antes de entrar.

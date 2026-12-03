@@ -1,6 +1,6 @@
 // Pruebas del control de acceso a las pantallas (capa entrypoint/gui). No monta la interfaz.
 import { describe, expect, it } from 'vitest';
-import { destinoSeguro, resolverAcceso, rutaDeArranque } from '../../../src/entrypoint/gui/acceso';
+import { accionAtras, destinoSeguro, resolverAcceso, rutaDeArranque } from '../../../src/entrypoint/gui/acceso';
 
 describe('destinoSeguro', () => {
   it('acepta rutas internas', () => {
@@ -42,5 +42,19 @@ describe('rutaDeArranque', () => {
     expect(rutaDeArranque(false, true)).toBeNull();
     expect(rutaDeArranque(true, false)).toBeNull();
     expect(rutaDeArranque(false, false)).toBeNull();
+  });
+});
+
+describe('accionAtras', () => {
+  it('vuelve a la pantalla anterior cuando hay historial', () => {
+    expect(accionAtras('/tabs/canciones/nueva', true)).toBe('volver');
+  });
+
+  it('sale de la app sin historial', () => {
+    expect(accionAtras('/tabs/inicio', false)).toBe('salir');
+  });
+
+  it('en el login siempre sale, para no volver a las pestañas sin huella', () => {
+    expect(accionAtras('/login', true)).toBe('salir');
   });
 });
