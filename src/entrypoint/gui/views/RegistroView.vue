@@ -126,6 +126,6 @@ async function registrar() {
   margin-top: 16px;
 }
 .enlaces a {
-  color: var(--ion-color-primary);
+  color: var(--mus-violeta);
 }
 </style>

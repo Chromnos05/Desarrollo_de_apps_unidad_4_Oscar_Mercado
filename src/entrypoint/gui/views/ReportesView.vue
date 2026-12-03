@@ -40,7 +40,7 @@ ion-segment {
   --background: var(--mus-realce);
 }
 ion-segment-button {
-  --color: var(--mus-texto-2);
+  --color: #a39dbb;
   --color-checked: var(--ion-text-color);
   --indicator-color: var(--mus-violeta);
 }

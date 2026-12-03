@@ -15,3 +15,31 @@ ion-tab-button.tab-selected ion-icon {
   color: var(--mus-rosa);
   animation: salta 250ms ease-out;
 }
+
+/* El violeta primario (#7c3aed) no llega a 4,5:1 sobre los fondos oscuros: los botones sin relleno
+   (clear y outline) que no traen color propio usan el violeta claro de la marca. */
+ion-button.button-clear:not(.ion-color),
+ion-button.button-outline:not(.ion-color) {
+  --color: var(--mus-violeta);
+  --border-color: var(--mus-violeta);
+}
+
+/* La etiqueta flotante y la línea de foco de los campos también se pintan con el violeta claro. */
+ion-input,
+ion-textarea,
+ion-select {
+  --highlight-color-focused: var(--mus-violeta);
+}
+
+/* Texto solo para lectores de pantalla: está en el árbol de accesibilidad pero no se ve. */
+.solo-lector {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
