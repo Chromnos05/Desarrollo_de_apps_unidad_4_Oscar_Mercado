@@ -1,6 +1,6 @@
 /* Animaciones globales de la interfaz (capa de presentación): entrada escalonada, giro, rebote y brillo. */
 
-/* Entrada de elementos: 400 ms; --orden (0 a 9) desfasa 70 ms a cada elemento, sin pasar de 10 escalonados. */
+/* Entrada de elementos: 400 ms; --orden desfasa 70 ms a cada elemento y el CSS lo limita a 9, así que solo se escalonan 10. */
 @keyframes entra {
   from {
     opacity: 0;
@@ -15,7 +15,7 @@
 .entra {
   /* "both" mantiene el estado inicial durante el desfase para que no parpadee antes de entrar. */
   animation: entra 400ms ease-out both;
-  animation-delay: calc(var(--orden, 0) * 70ms);
+  animation-delay: calc(min(var(--orden, 0), 9) * 70ms);
 }
 
 /* Rotación continua del disco: una vuelta cada 6 s, a velocidad constante. */
