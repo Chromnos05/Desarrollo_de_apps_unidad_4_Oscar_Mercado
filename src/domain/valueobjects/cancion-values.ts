@@ -2,6 +2,7 @@
 import { DomainError } from '../exceptions/errors';
 
 const MSG_DURACION = 'La duración debe ser un número de segundos mayor que 0';
+const MSG_MIN_SEG = 'Los minutos deben ser enteros y los segundos estar entre 0 y 59';
 const PATRON_FECHA = /^(\d{4})-(\d{2})-(\d{2})$/;
 
 /** Duración de una canción en segundos enteros (> 0). */
@@ -16,8 +17,9 @@ export class Duracion {
   /** Crea la duración desde minutos y segundos (segundos entre 0 y 59). */
   static desdeMinutosSegundos(minutos: number, segundos: number): Duracion {
     // Se valida antes de sumar para no aceptar "3:60" ni valores no numéricos.
+    // El mensaje habla de minutos y segundos; el de "mayor que 0" lo da el constructor cuando el total es 0.
     if (!Number.isInteger(minutos) || minutos < 0 || !Number.isInteger(segundos) || segundos < 0 || segundos > 59) {
-      throw new DomainError(MSG_DURACION);
+      throw new DomainError(MSG_MIN_SEG);
     }
     return new Duracion(minutos * 60 + segundos);
   }
