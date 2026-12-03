@@ -13,6 +13,8 @@ defineProps<{ titulo: string }>();
       <IonTitle>{{ titulo }}</IonTitle>
       <slot name="fin" />
     </IonToolbar>
+    <!-- Barras adicionales bajo el título (por ejemplo, el segmento de Reportes). -->
+    <slot name="extra" />
   </IonHeader>
 </template>
 

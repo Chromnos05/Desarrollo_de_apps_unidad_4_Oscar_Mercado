@@ -232,11 +232,7 @@ function elegirFecha(ev: CustomEvent) {
 </template>
 
 <style scoped>
-/* Misma barra oscura que EncabezadoMarca; los íconos llevan el acento violeta para seguir legibles. */
-.barra {
-  --background: var(--mus-superficie);
-  --color: var(--ion-text-color);
-}
+/* La barra ya es oscura por el tema global; los íconos llevan el acento violeta para seguir legibles. */
 .barra ion-buttons {
   --color: var(--mus-violeta);
 }
