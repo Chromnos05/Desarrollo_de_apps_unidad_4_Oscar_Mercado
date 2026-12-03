@@ -2,10 +2,11 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import {
-  IonContent, IonFab, IonFabButton, IonIcon, IonInfiniteScroll, IonInfiniteScrollContent, IonList,
-  IonPage, IonRefresher, IonRefresherContent, IonSearchbar, IonSpinner, onIonViewWillEnter,
+  IonContent, IonFab, IonFabButton, IonIcon, IonInfiniteScroll, IonInfiniteScrollContent, IonItemOption,
+  IonItemOptions, IonItemSliding, IonList, IonPage, IonRefresher, IonRefresherContent, IonSearchbar, IonSpinner, onIonViewWillEnter,
 } from '@ionic/vue';
 import { add } from 'ionicons/icons';
+import { ApiError } from '../../../domain/exceptions/errors';
 import type { CancionResponse } from '../../../application/dto/responses/responses';
 import EncabezadoMarca from '../components/EncabezadoMarca.vue';
 import AvisoPeticion from '../components/AvisoPeticion.vue';
@@ -14,12 +15,14 @@ import FilaCancion from '../components/FilaCancion.vue';
 import { useApplication } from '../context';
 import { usePeticion } from '../composables/usePeticion';
 import { filtrarCanciones } from '../composables/filtrarCanciones';
+import { avisar, confirmar } from '../composables/avisos';
 
 /** Tamaño del bloque del scroll infinito. */
 const BLOQUE = 20;
 
 const { canciones } = useApplication();
 const carga = usePeticion();
+const borrado = usePeticion();
 
 const todas = ref<CancionResponse[]>([]);
 const cargada = ref(false);
@@ -39,6 +42,23 @@ async function cargar() {
 
 // Al volver del formulario la pantalla sigue en memoria: se recarga cada vez que entra.
 onIonViewWillEnter(cargar);
+
+/** Pide confirmación, elimina y recarga. Si la canción ya no existe (404) lo avisa y recarga igual. */
+async function eliminar(c: CancionResponse, fila: HTMLIonItemSlidingElement | null) {
+  const acepta = await confirmar(`¿Eliminar "${c.nombre}"?`);
+  await fila?.close();
+  if (!acepta) return;
+  await borrado.ejecutar(async () => {
+    try {
+      await avisar(await canciones.eliminar(c.id));
+    } catch (e) {
+      // 404: otra sesión ya la borró; la lista local quedó desactualizada, así que se recarga.
+      if (!(e instanceof ApiError) || e.status !== 404) throw e;
+      await avisar(e.message, 'warning');
+    }
+  });
+  if (!borrado.error.value) await cargar();
+}
 
 async function refrescar(ev: CustomEvent) {
   await cargar();
@@ -72,7 +92,7 @@ async function masCanciones(ev: CustomEvent) {
       />
 
       <div class="ion-padding-horizontal">
-        <AvisoPeticion :error="carga.error.value" :lento="carga.lento.value" />
+        <AvisoPeticion :error="carga.error.value || borrado.error.value" :lento="carga.lento.value" />
       </div>
 
       <div v-if="carga.ocupado.value && !cargada" class="cargando"><IonSpinner name="crescent" /></div>
@@ -84,7 +104,14 @@ async function masCanciones(ev: CustomEvent) {
       <EstadoVacio v-else-if="cargada && filtradas.length === 0" mensaje="Ninguna canción coincide con la búsqueda." />
 
       <IonList v-else-if="cargada">
-        <FilaCancion v-for="c in mostradas" :key="c.id" :cancion="c" enlace />
+        <IonItemSliding v-for="c in mostradas" :key="c.id">
+          <FilaCancion :cancion="c" enlace />
+          <IonItemOptions side="end">
+            <IonItemOption color="danger" :aria-label="`Eliminar ${c.nombre}`" @click="eliminar(c, ($event.target as HTMLElement).closest('ion-item-sliding'))">
+              Eliminar
+            </IonItemOption>
+          </IonItemOptions>
+        </IonItemSliding>
       </IonList>
 
       <IonInfiniteScroll :disabled="visibles >= filtradas.length" @ion-infinite="masCanciones">
