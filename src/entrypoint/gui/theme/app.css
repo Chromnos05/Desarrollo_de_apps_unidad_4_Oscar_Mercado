@@ -1,4 +1,4 @@
 /* Estilos propios de la interfaz que no vienen de Ionic. */
 ion-tab-button {
-  --color-selected: var(--ion-color-primary);
+  --color-selected: var(--mus-rosa);
 }

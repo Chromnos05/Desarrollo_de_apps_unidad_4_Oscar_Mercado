@@ -14,8 +14,12 @@ import '@ionic/vue/css/typography.css';
 import '@ionic/vue/css/padding.css';
 import '@ionic/vue/css/flex-utils.css';
 import '@ionic/vue/css/display.css';
+import '@ionic/vue/css/palettes/dark.always.css';
+import '@fontsource/outfit/400.css';
+import '@fontsource/outfit/500.css';
 import './entrypoint/gui/theme/variables.css';
 import './entrypoint/gui/theme/app.css';
+import './entrypoint/gui/theme/animaciones.css';
 
 async function iniciar(): Promise<void> {
   // La sesión se carga antes del router: el guard necesita saber si hay sesión desde la primera navegación.
