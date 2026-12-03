@@ -63,6 +63,7 @@ function reiniciar() {
     album: '', banda: '', interprete: '', autor: '',
   });
   fecha.value = null;
+  carga.error.value = '';
   guardado.error.value = '';
   borrado.error.value = '';
 }
