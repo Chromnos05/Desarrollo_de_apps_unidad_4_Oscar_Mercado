@@ -214,9 +214,28 @@ function elegirFecha(ev: CustomEvent) {
         </div>
       </form>
 
-      <IonModal :is-open="modalFecha" @did-dismiss="modalFecha = false">
-        <IonDatetime presentation="date" :value="fecha ?? undefined" :max="fechaMaxima" @ion-change="elegirFecha" />
+      <IonModal class="modal-fecha" :is-open="modalFecha" :keep-contents-mounted="false" @did-dismiss="modalFecha = false">
+        <!-- Con los botones por defecto, ion-change solo se emite al pulsar Listo; Cancelar cierra sin tocar la fecha. -->
+        <IonDatetime
+          presentation="date"
+          :show-default-buttons="true"
+          :value="fecha ?? undefined"
+          :max="fechaMaxima"
+          cancel-text="Cancelar"
+          done-text="Listo"
+          @ion-change="elegirFecha"
+          @ion-cancel="modalFecha = false"
+        />
       </IonModal>
     </IonContent>
   </IonPage>
 </template>
+
+<style scoped>
+/* La hoja se ajusta al tamaño del calendario en vez de ocupar toda la pantalla. */
+.modal-fecha {
+  --width: fit-content;
+  --height: fit-content;
+  --border-radius: 16px;
+}
+</style>
