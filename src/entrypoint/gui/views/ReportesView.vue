@@ -3,6 +3,7 @@
 import { ref } from 'vue';
 import { IonContent, IonHeader, IonPage, IonSegment, IonSegmentButton, IonTitle, IonToolbar, IonLabel } from '@ionic/vue';
 import ReportesCanciones from '../components/ReportesCanciones.vue';
+import ReportesUsuarios from '../components/ReportesUsuarios.vue';
 
 const segmento = ref<'canciones' | 'usuarios'>('canciones');
 </script>
@@ -23,6 +24,7 @@ const segmento = ref<'canciones' | 'usuarios'>('canciones');
     <IonContent>
       <!-- v-show conserva los resultados al cambiar de segmento. -->
       <div v-show="segmento === 'canciones'"><ReportesCanciones /></div>
+      <div v-show="segmento === 'usuarios'"><ReportesUsuarios /></div>
     </IonContent>
   </IonPage>
 </template>
