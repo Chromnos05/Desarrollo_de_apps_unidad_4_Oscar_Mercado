@@ -2,3 +2,16 @@
 ion-tab-button {
   --color-selected: var(--mus-rosa);
 }
+
+/* Salto corto del icono al seleccionar la pestaña. Va en un keyframe para que la regla global de
+   movimiento reducido (animation: none en todos los elementos) lo anule. */
+@keyframes salta {
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+ion-tab-button.tab-selected ion-icon {
+  color: var(--mus-rosa);
+  animation: salta 250ms ease-out;
+}
