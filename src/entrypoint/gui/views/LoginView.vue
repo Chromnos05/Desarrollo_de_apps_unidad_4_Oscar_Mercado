@@ -35,25 +35,31 @@ const enlaceRecuperar = computed(() =>
     : { path: '/recuperar' },
 );
 
+// La navegación va dentro de ejecutar: así `ocupado` sigue activo hasta salir de la pantalla
+// y el botón no se vuelve a habilitar un instante (que permitía un segundo envío).
 async function entrar() {
-  const sesion = await ejecutar(() => auth.iniciarSesion({ usuario: usuario.value, password: password.value }));
-  if (sesion) await router.replace(destinoSeguro(route.query.redirect));
+  await ejecutar(async () => {
+    await auth.iniciarSesion({ usuario: usuario.value, password: password.value });
+    await router.replace(destinoSeguro(route.query.redirect));
+  });
 }
 
 async function entrarConHuella() {
-  const resultado = await ejecutar(() => auth.entrarConHuella());
-  if (resultado === 'ok') {
-    await router.replace(destinoSeguro(route.query.redirect));
-  } else if (resultado === 'sin-sesion') {
-    puedeHuella.value = false;
-    const aviso = await toastController.create({
-      message: 'Tu sesión guardada venció; inicia sesión con tu contraseña',
-      duration: 4000,
-      color: 'warning',
-    });
-    await aviso.present();
-  }
-  // 'cancelado': el usuario cerró el diálogo de huella a propósito, no hay nada que mostrar.
+  await ejecutar(async () => {
+    const resultado = await auth.entrarConHuella();
+    if (resultado === 'ok') {
+      await router.replace(destinoSeguro(route.query.redirect));
+    } else if (resultado === 'sin-sesion') {
+      puedeHuella.value = false;
+      const aviso = await toastController.create({
+        message: 'Tu sesión guardada venció; inicia sesión con tu contraseña',
+        duration: 4000,
+        color: 'warning',
+      });
+      await aviso.present();
+    }
+    // 'cancelado': el usuario cerró el diálogo de huella a propósito, no hay nada que mostrar.
+  });
 }
 </script>
 
