@@ -87,7 +87,7 @@ async function buscarDuracion() {
 
 <template>
   <TarjetaReporte
-    titulo="Por ritmo" :total="porRitmo?.length ?? null" :ocupado="peticionRitmo.ocupado.value"
+    titulo="Por ritmo" :orden="0" :total="porRitmo?.length ?? null" :ocupado="peticionRitmo.ocupado.value"
     :error="peticionRitmo.error.value" :lento="peticionRitmo.lento.value" @buscar="buscarRitmo"
   >
     <IonItem>
@@ -99,7 +99,7 @@ async function buscarDuracion() {
   </TarjetaReporte>
 
   <TarjetaReporte
-    titulo="Por fechas" :total="porFechas?.length ?? null" :ocupado="peticionFechas.ocupado.value"
+    titulo="Por fechas" :orden="1" :total="porFechas?.length ?? null" :ocupado="peticionFechas.ocupado.value"
     :error="peticionFechas.error.value" :lento="peticionFechas.lento.value" @buscar="buscarFechas"
   >
     <IonItem button :detail="false" @click="modalDesde = true">
@@ -112,7 +112,7 @@ async function buscarDuracion() {
   </TarjetaReporte>
 
   <TarjetaReporte
-    titulo="Por duración" :total="porDuracion?.length ?? null" :ocupado="peticionDuracion.ocupado.value"
+    titulo="Por duración" :orden="2" :total="porDuracion?.length ?? null" :ocupado="peticionDuracion.ocupado.value"
     :error="peticionDuracion.error.value" :lento="peticionDuracion.lento.value" @buscar="buscarDuracion"
   >
     <IonItem>

@@ -11,10 +11,10 @@ const segmento = ref<'canciones' | 'usuarios'>('canciones');
 <template>
   <IonPage>
     <IonHeader>
-      <IonToolbar color="primary">
+      <IonToolbar class="barra">
         <IonTitle>Reportes</IonTitle>
       </IonToolbar>
-      <IonToolbar>
+      <IonToolbar class="barra">
         <IonSegment v-model="segmento">
           <IonSegmentButton value="canciones"><IonLabel>Canciones</IonLabel></IonSegmentButton>
           <IonSegmentButton value="usuarios"><IonLabel>Usuarios</IonLabel></IonSegmentButton>
@@ -28,3 +28,20 @@ const segmento = ref<'canciones' | 'usuarios'>('canciones');
     </IonContent>
   </IonPage>
 </template>
+
+<style scoped>
+/* Misma barra oscura que EncabezadoMarca. */
+.barra {
+  --background: var(--mus-superficie);
+  --color: var(--ion-text-color);
+}
+/* El segmento va sobre fondo realzado; el elegido se marca en violeta para que se distinga. */
+ion-segment {
+  --background: var(--mus-realce);
+}
+ion-segment-button {
+  --color: var(--mus-texto-2);
+  --color-checked: var(--ion-text-color);
+  --indicator-color: var(--mus-violeta);
+}
+</style>
