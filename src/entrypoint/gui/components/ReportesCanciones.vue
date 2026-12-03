@@ -49,8 +49,15 @@ function elegirHasta(ev: CustomEvent) {
   modalHasta.value = false;
 }
 
-/** Texto vacío cuenta como 0; "abc" da NaN y el dominio lo rechaza con su mensaje. */
-const aNumero = (t: string) => (t.trim() === '' ? 0 : Number(t));
+/**
+ * Texto vacío cuenta como 0; cualquier cosa que no sean solo dígitos ("abc", "1e2", "1.5") da NaN
+ * y el dominio la rechaza con su mensaje. Number() solo aceptaría "1e2" como 100.
+ */
+const aNumero = (t: string) => {
+  const limpio = t.trim();
+  if (limpio === '') return 0;
+  return /^\d+$/.test(limpio) ? Number(limpio) : NaN;
+};
 
 /** Segundos de un par minutos/segundos; el mínimo puede ser 0:00, el máximo no. */
 function aSegundos(min: string, seg: string, permitirCero: boolean): number {

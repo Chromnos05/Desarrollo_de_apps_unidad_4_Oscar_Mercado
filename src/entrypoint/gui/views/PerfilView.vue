@@ -138,7 +138,8 @@ async function eliminarCuenta() {
           required
         />
         <AvisoPeticion :error="guardado.error.value" :lento="guardado.lento.value" />
-        <IonButton type="submit" expand="block" :disabled="guardado.ocupado.value || carga.ocupado.value">
+        <!-- Si el perfil no cargó (sin red), los campos están vacíos: guardar solo daría un error de validación. -->
+        <IonButton type="submit" expand="block" :disabled="guardado.ocupado.value || carga.ocupado.value || carga.error.value !== ''">
           {{ guardado.ocupado.value ? 'Guardando…' : 'Guardar' }}
         </IonButton>
       </form>

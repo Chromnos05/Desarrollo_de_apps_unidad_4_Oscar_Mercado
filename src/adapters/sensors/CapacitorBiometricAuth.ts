@@ -21,7 +21,7 @@ export class CapacitorBiometricAuth implements BiometricAuth {
         cancelTitle: 'Cancelar',
         allowDeviceCredential: true,
         androidTitle: 'MusicApp',
-        androidSubtitle: 'Entrar con huella',
+        androidSubtitle: 'Usa tu huella o el bloqueo del celular',
       });
       return true;
     } catch {
