@@ -2,7 +2,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import {
-  IonButton, IonCard, IonCardContent, IonContent, IonIcon, IonPage, IonText, onIonViewWillEnter,
+  IonButton, IonContent, IonIcon, IonPage, IonText, onIonViewWillEnter,
 } from '@ionic/vue';
 import { addCircleOutline, barChartOutline, musicalNotesOutline } from 'ionicons/icons';
 import { useRouter } from 'vue-router';
@@ -61,8 +61,10 @@ async function salir() {
         <div>
           <h1 class="saludo">Hola, {{ primerNombre }}</h1>
           <p class="total">
-            <span class="cifra brilla" aria-live="polite">{{ cifra ?? '—' }}</span>
-            {{ total === 1 ? 'canción' : 'canciones' }}
+            <!-- La cifra animada cambia decenas de veces: se oculta a los lectores y se anuncia solo el total final. -->
+            <span class="cifra brilla" aria-hidden="true">{{ cifra ?? '—' }}</span>
+            <span v-if="total !== null" class="solo-lector" aria-live="polite">{{ total }} {{ total === 1 ? 'canción' : 'canciones' }}</span>
+            <span aria-hidden="true">{{ total === 1 ? 'canción' : 'canciones' }}</span>
           </p>
         </div>
       </section>
