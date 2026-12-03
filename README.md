@@ -21,11 +21,12 @@ Aplicación **Android** para el **Ejercicio N° 20 – Canciones**, construida c
 | Base de datos gratuita en internet | PostgreSQL en Supabase, a través de la API REST |
 | Backend desplegado en la nube | API Spring Boot en Vercel (unidad 2) |
 | CRUD de las 2 tablas | **Canciones**: lista con búsqueda y scroll infinito, crear, ver, actualizar y eliminar (también deslizando la fila) · **Usuario**: registro, perfil (ver y actualizar), cambio de contraseña y eliminar cuenta |
+| Campos de las tablas | **Canciones**: id, nombre, ritmo, duración, álbum, posición en el álbum, banda, intérprete, autor y fecha de lanzamiento · **Usuario**: username, contraseña, nombre y email |
 | 2 o más reportes por tabla | Canciones: por ritmo, por rango de fechas y por duración · Usuarios: por username y por nombre que empieza por… |
 | Login | Correo **o** username y contraseña; la API devuelve un token JWT que la app envía en cada petición |
 | Recordatorio de clave por email | *¿Olvidaste tu contraseña?* → la API envía un código al correo → nueva contraseña |
 | Sensor 1 · Acelerómetro | En **Canciones** e **Inicio**, agitar el celular recarga los datos (`src/adapters/sensors/CapacitorShakeDetector.ts`) |
-| Sensor 2 · Huella digital | **Entrar con huella** (o con el PIN del celular) usando la sesión guardada (`src/adapters/sensors/CapacitorBiometricAuth.ts`) |
+| Sensor 2 · Huella digital | Al abrir la app con una sesión guardada se pide la **huella** (o el PIN del celular) antes de entrar (`src/adapters/sensors/CapacitorBiometricAuth.ts`) |
 
 ---
 
@@ -57,7 +58,7 @@ src
     ├── components         Encabezado, filas, tarjetas de reporte, estados vacíos, avisos
     ├── composables        usePeticion (carga y doble envío), useAgitado, filtros
     ├── router.ts          Rutas y protección de las pantallas que requieren sesión
-    └── theme              Colores de MusicApp
+    └── theme              Tema oscuro, tipografía Outfit y animaciones
 ```
 
 Las vistas reciben los casos de uso con `provide/inject` y nunca llaman a la API directamente. Los errores de la API (`{"mensaje": "..."}`) se muestran tal cual. Si el token vence (HTTP 401), la app vuelve al login con un aviso.
@@ -73,7 +74,7 @@ Las vistas reciben los casos de uso con `provide/inject` y nunca llaman a la API
    - **Canciones**: busca, toca **+** para crear, toca una canción para editarla o desliza la fila para eliminarla. **Agita el celular** para recargar la lista.
    - **Reportes**: elige la tabla, el parámetro y toca el botón del reporte.
    - **Perfil**: edita tus datos, cambia la contraseña, mira los usuarios registrados, cierra sesión o elimina tu cuenta.
-4. **Huella**: toca *Salir* en Inicio (la sesión queda guardada). En el login aparece **Entrar con huella**; también acepta el PIN o patrón del celular.
+4. **Huella**: cierra la app y vuelve a abrirla: con la sesión guardada aparece el diálogo de huella (también acepta el PIN o patrón del celular). También puedes tocar *Salir* en Inicio: la sesión queda guardada y en el login aparece **Entrar con huella**. *Cerrar sesión* (en Perfil) sí borra la sesión del celular.
 5. **Recuperar contraseña**: en el login toca *¿Olvidaste tu contraseña?*, envía el código, revisa tu correo y escribe el código y la nueva contraseña.
 
 > La primera petición después de un rato sin uso puede tardar unos segundos mientras el servidor arranca; la app muestra un aviso mientras tanto.
@@ -111,7 +112,7 @@ También se puede abrir con `npx cap open android` y usar **Run ▶** en Android
 npm test
 ```
 
-137 pruebas unitarias con **Vitest** sobre el dominio, los servicios, los mappers, el cliente HTTP, el almacén de sesión y el detector de agitado. Usan dobles de los puertos: **nunca llaman a la API real**. La app completa se probó a mano en un celular Android con la API real (login, huella, agitado, CRUD, reportes, recuperación por correo, botón atrás y rotación).
+148 pruebas unitarias con **Vitest** sobre el dominio, los servicios, los mappers, el cliente HTTP, el almacén de sesión, el detector de agitado y la lógica de la interfaz (acceso a las pantallas, botón atrás, filtros, colores por ritmo y contador). Usan dobles de los puertos: **nunca llaman a la API real**. La app completa se probó a mano en un celular Android con la API real (login, huella, agitado, CRUD, reportes, recuperación por correo, botón atrás y rotación).
 
 ---
 
@@ -132,4 +133,4 @@ git push origin main
 
 ## 7. Tecnologías
 
-Ionic 8 · Vue 3.5 · Vue Router 4 · TypeScript 5.9 · Vite 7 · Capacitor 8 (Preferences, Motion, App) · Capacitor Biometric Auth · Vitest · GitHub Actions. Backend: Spring Boot + Supabase + Vercel (unidad 2).
+Ionic 8 · Vue 3.5 · Vue Router 4 · TypeScript 5.9 · Vite 7 · Capacitor 8 (Preferences, Motion, App) · Capacitor Biometric Auth · fuente Outfit · Vitest · GitHub Actions. Backend: Spring Boot + Supabase + Vercel (unidad 2).

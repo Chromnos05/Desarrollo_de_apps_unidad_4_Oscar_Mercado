@@ -31,3 +31,13 @@ export function resolverAcceso(
 export function rutaDeArranque(haySesion: boolean, nativo: boolean): string | null {
   return haySesion && nativo ? '/login?arranque=1' : null;
 }
+
+/**
+ * Qué hace el botón atrás de Android cuando no hay ningún diálogo abierto.
+ * En las pantallas de acceso sale de la app: tras "Salir" la sesión sigue guardada (para la huella)
+ * y volver atrás llevaría de nuevo a las pestañas sin pedir huella ni contraseña.
+ */
+export function accionAtras(ruta: string, hayHistorial: boolean): 'volver' | 'salir' {
+  if (ruta === '/login') return 'salir';
+  return hayHistorial ? 'volver' : 'salir';
+}
