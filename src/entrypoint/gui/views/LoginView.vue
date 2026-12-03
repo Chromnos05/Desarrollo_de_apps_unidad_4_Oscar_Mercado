@@ -25,8 +25,11 @@ const expirada = route.query.expirada === '1';
 const puedeHuella = ref(false);
 
 // La huella solo sirve si el dispositivo la soporta y hay una sesión guardada que reabrir.
+// Al abrir la app con sesión guardada (?arranque=1) el diálogo de huella aparece solo;
+// si se cancela, queda la pantalla con el botón de huella y el formulario de contraseña.
 onMounted(async () => {
   puedeHuella.value = auth.sesionActual() !== null && (await auth.huellaDisponible());
+  if (puedeHuella.value && route.query.arranque === '1') await entrarConHuella();
 });
 
 // Si el campo ya parece un correo se lo pasamos a recuperar para ahorrar un paso.

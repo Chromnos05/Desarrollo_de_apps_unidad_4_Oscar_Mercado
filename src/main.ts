@@ -1,10 +1,12 @@
 // Punto de entrada: compone la aplicación, protege las rutas y monta Vue con Ionic.
 import { App as CapacitorApp } from '@capacitor/app';
+import { Capacitor } from '@capacitor/core';
 import { IonicVue } from '@ionic/vue';
 import { createApp } from 'vue';
 import { sesiones, useCases } from './bootstrap/container';
 import App from './entrypoint/gui/App.vue';
 import { USE_CASES } from './entrypoint/gui/context';
+import { rutaDeArranque } from './entrypoint/gui/acceso';
 import { createAppRouter } from './entrypoint/gui/router';
 
 import '@ionic/vue/css/core.css';
@@ -38,6 +40,11 @@ async function iniciar(): Promise<void> {
     if (canGoBack) router.back();
     else void CapacitorApp.exitApp();
   });
+
+  // Con sesión guardada en el celular se arranca en el login, que pide la huella antes de entrar.
+  // Se navega antes de app.use(router) para que Inicio no alcance a mostrarse ni un instante.
+  const destino = rutaDeArranque(useCases.auth.sesionActual() !== null, Capacitor.isNativePlatform());
+  if (destino) await router.replace(destino);
 
   app.provide(USE_CASES, useCases);
   app.use(router);

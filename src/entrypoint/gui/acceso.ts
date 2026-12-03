@@ -22,3 +22,12 @@ export function resolverAcceso(
   if (ruta.meta.publica || haySesion) return true;
   return { path: '/login', query: { redirect: ruta.fullPath } };
 }
+
+/**
+ * Ruta con la que arranca la app. En el celular, si quedó una sesión guardada, se abre el login
+ * para confirmar con huella quién la usa (así nadie entra solo con tener el teléfono desbloqueado).
+ * En el navegador no hay huella, por eso se mantiene la entrada directa. `null` = arranque normal.
+ */
+export function rutaDeArranque(haySesion: boolean, nativo: boolean): string | null {
+  return haySesion && nativo ? '/login?arranque=1' : null;
+}
