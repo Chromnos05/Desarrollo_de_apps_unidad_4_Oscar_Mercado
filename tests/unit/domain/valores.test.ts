@@ -63,9 +63,13 @@ describe('Duracion', () => {
     expect(() => new Duracion(2.5)).toThrow(DomainError);
   });
   it('rechaza minutos y segundos inválidos', () => {
+    const msg = 'Los minutos deben ser enteros y los segundos estar entre 0 y 59';
+    expect(() => Duracion.desdeMinutosSegundos(3, 75)).toThrow(msg);
     expect(() => Duracion.desdeMinutosSegundos(3, 60)).toThrow(DomainError);
-    expect(() => Duracion.desdeMinutosSegundos(NaN, 10)).toThrow(DomainError);
-    expect(() => Duracion.desdeMinutosSegundos(0, 0)).toThrow(DomainError);
+    expect(() => Duracion.desdeMinutosSegundos(NaN, 10)).toThrow(msg);
+    expect(() => Duracion.desdeMinutosSegundos(-1, 10)).toThrow(msg);
+    // Total cero: se conserva el mensaje original.
+    expect(() => Duracion.desdeMinutosSegundos(0, 0)).toThrow('La duración debe ser un número de segundos mayor que 0');
   });
 });
 
