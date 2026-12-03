@@ -15,11 +15,13 @@ const { ocupado, error, lento, ejecutar } = usePeticion();
 const form = reactive({ nombre: '', username: '', email: '', password: '', confirmacion: '' });
 
 async function registrar() {
-  const sesion = await ejecutar(() => auth.registrar({ ...form }));
-  if (!sesion) return;
-  const aviso = await toastController.create({ message: '¡Cuenta creada!', duration: 2500, color: 'success' });
-  await aviso.present();
-  await router.replace('/tabs/inicio');
+  // Aviso y navegación dentro de ejecutar para que el botón siga bloqueado hasta salir de la pantalla.
+  await ejecutar(async () => {
+    await auth.registrar({ ...form });
+    const aviso = await toastController.create({ message: '¡Cuenta creada!', duration: 2500, color: 'success' });
+    await aviso.present();
+    await router.replace('/tabs/inicio');
+  });
 }
 </script>
 

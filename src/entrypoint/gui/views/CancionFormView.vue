@@ -1,15 +1,186 @@
-<!-- Pantalla provisional de Canción (capa entrypoint/gui). -->
+<!-- Formulario para crear o editar una canción (capa entrypoint/gui). -->
 <script setup lang="ts">
-import { IonContent, IonHeader, IonPage, IonTitle, IonToolbar } from '@ionic/vue';
+import { computed, reactive, ref } from 'vue';
+import {
+  IonBackButton, IonButton, IonButtons, IonContent, IonDatetime, IonHeader, IonIcon, IonInput, IonItem,
+  IonLabel, IonList, IonListHeader, IonModal, IonPage, IonSelect, IonSelectOption, IonTitle, IonToolbar,
+  onIonViewWillEnter,
+} from '@ionic/vue';
+import { trashOutline } from 'ionicons/icons';
+import { useRoute, useRouter } from 'vue-router';
+import { RITMOS, RITMO_POR_DEFECTO } from '../../../domain/constants/musica';
+import AvisoPeticion from '../components/AvisoPeticion.vue';
+import { useApplication } from '../context';
+import { usePeticion } from '../composables/usePeticion';
+import { avisar, confirmar } from '../composables/avisos';
+
+const { canciones } = useApplication();
+const route = useRoute();
+const router = useRouter();
+const guardado = usePeticion();
+const carga = usePeticion();
+const borrado = usePeticion();
+
+const id = ref<number | null>(null);
+const nombreOriginal = ref('');
+const form = reactive({
+  nombre: '', ritmo: RITMO_POR_DEFECTO, minutos: '', segundos: '', posicion: '',
+  album: '', banda: '', interprete: '', autor: '',
+});
+const fecha = ref<string | null>(null);
+const modalFecha = ref(false);
+
+/** Una canción antigua puede traer un ritmo que ya no está en la lista: se conserva como opción extra. */
+const ritmos = computed<string[]>(() =>
+  form.ritmo && !(RITMOS as readonly string[]).includes(form.ritmo) ? [...RITMOS, form.ritmo] : [...RITMOS]);
+
+/** Tope de la fecha: hoy + 1 año, con la fecha local (toISOString usaría UTC y podría correr el día). */
+const fechaMaxima = computed(() => {
+  const h = new Date();
+  const dos = (n: number) => String(n).padStart(2, '0');
+  return `${h.getFullYear() + 1}-${dos(h.getMonth() + 1)}-${dos(h.getDate())}`;
+});
+
+const textoFecha = computed(() => {
+  if (!fecha.value) return 'Sin fecha';
+  const [a, m, d] = fecha.value.split('-');
+  return `${d}/${m}/${a}`;
+});
+
+function reiniciar() {
+  id.value = null;
+  nombreOriginal.value = '';
+  Object.assign(form, {
+    nombre: '', ritmo: RITMO_POR_DEFECTO, minutos: '', segundos: '', posicion: '',
+    album: '', banda: '', interprete: '', autor: '',
+  });
+  fecha.value = null;
+  guardado.error.value = '';
+  borrado.error.value = '';
+}
+
+// La pantalla se reutiliza entre "nueva" y "editar": se prepara cada vez que entra.
+onIonViewWillEnter(async () => {
+  reiniciar();
+  const param = route.params.id;
+  if (typeof param !== 'string') return;
+  const numero = Number(param);
+  await carga.ejecutar(async () => {
+    const c = await canciones.obtener(numero);
+    id.value = c.id;
+    nombreOriginal.value = c.nombre;
+    Object.assign(form, {
+      nombre: c.nombre, ritmo: c.ritmo, minutos: String(Math.floor(c.duracion / 60)),
+      segundos: String(c.duracion % 60), posicion: c.posicionEnAlbum?.toString() ?? '',
+      album: c.album ?? '', banda: c.banda ?? '', interprete: c.interprete ?? '', autor: c.autor ?? '',
+    });
+    fecha.value = c.fechaLanzamiento ? c.fechaLanzamiento.slice(0, 10) : null;
+  });
+});
+
+/** Texto vacío cuenta como 0; "abc" da NaN y el dominio lo rechaza con su mensaje. */
+const aNumero = (t: string) => (t.trim() === '' ? 0 : Number(t));
+
+async function guardar() {
+  // El aviso y la navegación van dentro de ejecutar para que el botón siga bloqueado hasta salir.
+  await guardado.ejecutar(async () => {
+    const editando = id.value !== null;
+    await canciones.guardar({
+      id: id.value,
+      nombre: form.nombre,
+      ritmo: form.ritmo,
+      minutos: aNumero(form.minutos),
+      segundos: aNumero(form.segundos),
+      album: form.album,
+      posicionEnAlbum: form.posicion,
+      banda: form.banda,
+      interprete: form.interprete,
+      autor: form.autor,
+      fechaLanzamiento: fecha.value,
+    });
+    await avisar(editando ? 'Canción actualizada' : 'Canción guardada');
+    await router.replace('/tabs/canciones');
+  });
+}
+
+async function eliminar() {
+  if (id.value === null || !(await confirmar(`¿Eliminar "${nombreOriginal.value}"?`))) return;
+  const idActual = id.value;
+  await borrado.ejecutar(async () => {
+    await avisar(await canciones.eliminar(idActual));
+    await router.replace('/tabs/canciones');
+  });
+}
+
+function elegirFecha(ev: CustomEvent) {
+  const valor = ev.detail.value as string | string[] | null | undefined;
+  fecha.value = typeof valor === 'string' ? valor.slice(0, 10) : null;
+  modalFecha.value = false;
+}
 </script>
 
 <template>
   <IonPage>
     <IonHeader>
-      <IonToolbar>
-        <IonTitle>Canción</IonTitle>
+      <IonToolbar color="primary">
+        <IonButtons slot="start">
+          <IonBackButton default-href="/tabs/canciones" text="" />
+        </IonButtons>
+        <IonTitle>{{ id === null ? 'Nueva canción' : 'Editar canción' }}</IonTitle>
+        <IonButtons v-if="id !== null" slot="end">
+          <IonButton aria-label="Eliminar canción" :disabled="borrado.ocupado.value" @click="eliminar">
+            <IonIcon slot="icon-only" :icon="trashOutline" />
+          </IonButton>
+        </IonButtons>
       </IonToolbar>
     </IonHeader>
-    <IonContent class="ion-padding">Formulario de canción.</IonContent>
+    <IonContent>
+      <form @submit.prevent="guardar">
+        <IonList lines="full">
+          <IonListHeader><IonLabel>Canción</IonLabel></IonListHeader>
+          <IonItem>
+            <IonInput v-model="form.nombre" label="Nombre" label-placement="floating" required />
+          </IonItem>
+          <IonItem>
+            <IonSelect v-model="form.ritmo" label="Ritmo" label-placement="floating" interface="popover">
+              <IonSelectOption v-for="r in ritmos" :key="r" :value="r">{{ r }}</IonSelectOption>
+            </IonSelect>
+          </IonItem>
+          <IonItem>
+            <IonInput v-model="form.minutos" label="Minutos" label-placement="floating" type="text" inputmode="numeric" placeholder="0" />
+            <IonInput v-model="form.segundos" label="Segundos" label-placement="floating" type="text" inputmode="numeric" placeholder="0" />
+          </IonItem>
+          <IonItem>
+            <IonInput v-model="form.posicion" label="Posición en el álbum" label-placement="floating" type="text" inputmode="numeric" />
+          </IonItem>
+
+          <IonListHeader><IonLabel>Créditos</IonLabel></IonListHeader>
+          <IonItem><IonInput v-model="form.album" label="Álbum" label-placement="floating" /></IonItem>
+          <IonItem><IonInput v-model="form.banda" label="Banda" label-placement="floating" /></IonItem>
+          <IonItem><IonInput v-model="form.interprete" label="Intérprete" label-placement="floating" /></IonItem>
+          <IonItem><IonInput v-model="form.autor" label="Autor" label-placement="floating" /></IonItem>
+
+          <IonListHeader><IonLabel>Fecha</IonLabel></IonListHeader>
+          <IonItem button :detail="false" @click="modalFecha = true">
+            <IonLabel>
+              <p>Fecha de lanzamiento</p>
+              <h3>{{ textoFecha }}</h3>
+            </IonLabel>
+          </IonItem>
+        </IonList>
+
+        <div class="ion-padding">
+          <IonButton v-if="fecha" fill="clear" size="small" type="button" @click="fecha = null">Quitar fecha</IonButton>
+          <AvisoPeticion :error="carga.error.value || guardado.error.value || borrado.error.value" :lento="guardado.lento.value || carga.lento.value" />
+          <IonButton type="submit" expand="block" :disabled="guardado.ocupado.value || carga.ocupado.value">
+            {{ guardado.ocupado.value ? 'Guardando…' : 'Guardar' }}
+          </IonButton>
+        </div>
+      </form>
+
+      <IonModal :is-open="modalFecha" @did-dismiss="modalFecha = false">
+        <IonDatetime presentation="date" :value="fecha ?? undefined" :max="fechaMaxima" @ion-change="elegirFecha" />
+      </IonModal>
+    </IonContent>
   </IonPage>
 </template>

@@ -24,20 +24,23 @@ const mensajeEnvio = ref('');
 const paso2 = ref(false);
 
 async function pedirCodigo() {
-  const mensaje = await envio.ejecutar(() => auth.solicitarCodigo({ email: email.value }));
-  if (mensaje === undefined) return;
-  mensajeEnvio.value = `${mensaje} Revisa también la carpeta de spam. El código vence en 15 minutos.`;
-  paso2.value = true;
+  await envio.ejecutar(async () => {
+    const mensaje = await auth.solicitarCodigo({ email: email.value });
+    mensajeEnvio.value = `${mensaje} Revisa también la carpeta de spam. El código vence en 15 minutos.`;
+    paso2.value = true;
+  });
 }
 
 async function restablecer() {
-  const mensaje = await cambio.ejecutar(() =>
-    auth.restablecer({ email: email.value, codigo: codigo.value, nueva: nueva.value, confirmacion: confirmacion.value }),
-  );
-  if (mensaje === undefined) return;
-  const aviso = await toastController.create({ message: mensaje, duration: 4000, color: 'success' });
-  await aviso.present();
-  await router.replace('/login');
+  // Aviso y navegación dentro de ejecutar para que el botón siga bloqueado hasta salir de la pantalla.
+  await cambio.ejecutar(async () => {
+    const mensaje = await auth.restablecer({
+      email: email.value, codigo: codigo.value, nueva: nueva.value, confirmacion: confirmacion.value,
+    });
+    const aviso = await toastController.create({ message: mensaje, duration: 4000, color: 'success' });
+    await aviso.present();
+    await router.replace('/login');
+  });
 }
 </script>
 
